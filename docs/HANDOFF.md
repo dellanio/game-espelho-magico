@@ -6,7 +6,7 @@ A fase 1, Bolhas, entrou na main pelo [PR 1](https://github.com/dellanio/game-es
 
 **Fases 8 a 11.** Consulte as [regras comuns](superpowers/specs/2026-12-26-novas-brincadeiras.md) e o estado de cada entrega abaixo.
 
-As fases novas ficam em PRs encadeados para a main, sem integração ou publicação. O responsável publica depois de conferir a câmera. Em todas as fases, a câmera física e o conforto sensorial com o equipamento da família dependem de conferência presencial. Usamos mídia sintética para testar a captura com o rastreio original. A simulação por ponteiro não usa câmera.
+As fases novas ficam em PRs encadeados para a main, sem integração ou publicação. A publicação cabe ao responsável. Em todas as fases, a câmera física e o conforto sensorial com o equipamento da família dependem de conferência presencial. Usamos mídia sintética para testar a captura com o rastreio original. A simulação por ponteiro não usa câmera.
 
 ## 2 · Imitar
 
@@ -99,3 +99,27 @@ Toque no caracol, na concha e na flor para ouvir três notas. Em silêncio, a lu
 - A duração do painel encerra a sessão sem uma despedida própria. A verificação do ganho é digital. Só a escuta no equipamento usado pela família confirma conforto.
 
 **Verificação.** Instalação limpa, tipos, compilação e 84 testes unitários e 64 de navegador passaram, sem casos pulados. Conferimos as capturas, as três paletas, fundos claros e escuros, a navegação por teclado, o fim da câmera sintética e 65 segundos sem requisições por brincadeira nova e em Imitar. Aguardamos o teste presencial e a publicação pelo responsável.
+
+## 11 · Minha vez, sua vez
+
+Monte o barquinho alternando os lados, em dupla ou sozinho. A peça iluminada vai para o barco ao toque. Veja o [roteiro](testes/fase-11.md).
+
+### Premissas
+
+- A vez pertence ao lado da tela. Cada pessoa pode mostrar uma mão e qualquer uma pode tocar a peça. Não há identificação de pessoas ou rastreio do rosto.
+- O modelo é o mesmo. Apenas neste jogo o worker verifica se existe uma terceira mão. Quando detecta excesso, descarta os pontos do quadro e sinaliza espera. Reconhecimento e desempenho com mãos reais ainda precisam de conferência.
+- A revisão independente levou a preservar o bloqueio da mão durante a chegada mesmo quando uma leitura falha, separar o barco em telas quadradas e liberar a simulação ao sair de uma leitura com mãos em excesso. O último ajuste ganhou um teste de regressão depois da primeira compilação.
+- Na verificação das sete brincadeiras, uma varredura mais fina de Névoa encontrou uma posição de mão parada de 88 px entre células que mostrava 60,2% do cavalo-marinho. O ajuste do adesivo e de sua máscara e o teste de regressão seguem nesta última branch. Na varredura adicional com 12 subdivisões de cada eixo e margem de meio passo na diagonal, os máximos ficaram em 55,5% no peixe, 59,3% na tartaruga, 57,9% no cavalo-marinho e 52,7% no caranguejo, arredondados para cima. Para conferir o conjunto use a última branch.
+- O primeiro ciclo completo da fase 11 passou em 92 testes unitários e 72 de navegador. Com duas regressões acrescentadas, passaram os 94 unitários e 71 de 72 no navegador. Um dos quatro rastreadores simultâneos não iniciou. A repetição isolada do mesmo teste passou. A suíte final mede as quatro sessões em sequência, cada uma por 65 segundos, e confere o carregamento do modelo, a ausência de microfone e a espera sem mão.
+
+**Verificação final.** Instalação limpa, tipos, compilação, 94 testes unitários e 75 de navegador passaram, sem casos pulados. O rastreio original rodou sem requisições por 65 segundos em cada uma das quatro brincadeiras e em Imitar. A simulação percorreu as sete pela pausa. As despedidas desligaram a câmera sintética. Em Sons no ar o desligamento ocorreu pela duração.
+
+### Ensaio de publicação local
+
+Compilação com base relativa em uma pasta temporária, com uma única declaração de charset e o modelo em `mediapipe/hand_landmarker.task`. Só a cópia de teste recebeu a política de segurança do site. Em `/espelho-magico/?simulado`, as sete brincadeiras responderam sem erros no console ou recursos ausentes. Na mesma subpasta, Minha vez, sua vez abriu a câmera sintética com o rastreio real e permaneceu 65 segundos à espera de uma mão, com zero requisições durante a partida.
+
+Os PRs têm a main como destino. A ordem de integração por merge commit vai da fase 8 à 11. O responsável fará a publicação. As quatro fases continuam abertas para o “Funcionou bem” do responsável. Nada foi publicado nesta entrega.
+
+### Cartão da vitrine
+
+Escolha entre Bolhas, Imitar, Olhar junto, Névoa, Cesta, Sons no ar e Minha vez, sua vez. O vídeo não sai do navegador.

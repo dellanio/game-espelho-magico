@@ -16,7 +16,7 @@ function shape(i: number, x: number, y: number) {
   const body = [
     () => oval(11, 4, 87, 80) || oval(-72, 4, 27, 67) || oval(0, -58, 43, 40),
     () => oval(-22, -4, 77, 78) || oval(54, -6, 45, 57) || oval(6, 59, 51, 40),
-    () => oval(-14, -41, 74, 57) || oval(14, 33, 69, 67) || oval(57, -5, 36, 40),
+    () => oval(-15, -41, 79, 57) || oval(17, 33, 72, 67) || oval(57, -5, 41, 40),
     () => oval(0, 15, 87, 72) || oval(-67, -23, 32, 54) || oval(67, -23, 32, 54) || oval(0, -51, 60, 38),
   ][i]();
   const eye = [
@@ -148,7 +148,7 @@ export class Fog {
       this.phase = 'ready';
       this.since = t;
     }
-    if (this.phase === 'ready') {
+    if (this.phase === 'ready' || this.phase === 'arriving') {
       const { x, y, w, h } = this.cloud;
       const inside = (hand: Hand) =>
         hand.points.some(
@@ -157,6 +157,10 @@ export class Fog {
               ((p.y - y) / (h / 2 + brush(hand.size, this.m) + hand.size * 0.095)) ** 2 <=
             1,
         );
+      if (this.phase === 'arriving') {
+        this.gate.observe(t, hands, inside);
+        return false;
+      }
       const active = this.gate.allow(t, hands, inside);
       // Conservar a amostra anterior fora do alvo também, para travessias rápidas.
       const next = new Map<number, Hand>();

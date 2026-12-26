@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fakeHand } from '../../src/dev/fakeHand';
-const games = ['nevoa', 'cesta', 'sons'];
+const games = ['nevoa', 'cesta', 'sons', 'vez'];
 const scene = (p: Page) => p.locator('.scene canvas');
 const phase = async (p: Page, name: string) =>
   expect(scene(p)).toHaveAttribute('data-phase', name, { timeout: 1500 });
@@ -59,7 +59,7 @@ for (const mode of games)
     'mist',
     'lilac',
     'camera',
-    ...(mode === 'cesta' ? ['toque'] : []),
+    ...(mode === 'cesta' || mode === 'vez' ? ['toque'] : []),
   ]) {
     test(mode + ' até o fim ' + variant, async ({ page: p }) => {
       const camera = variant === 'camera',
@@ -188,6 +188,27 @@ for (const mode of games)
           if (i < 5) await wait(i === 1 ? 1250 : 450);
         }
       }
+      if (mode === 'vez') {
+        const tap = async (x: number) => {
+          await move(x, 432);
+          if (finger) {
+            await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            down = false;
+          }
+          await wait(110);
+        };
+        for (let i = 0; i < 6; i++) {
+          const x = i % 2 ? 1050 : 230;
+          await phase(p, 'ready');
+          await expect(scene(p)).toHaveAttribute('data-cue', i % 2 ? 'right' : 'left');
+          await tap(1280 - x);
+          await phase(p, 'ready');
+          await tap(x);
+          await phase(p, 'placing');
+          await wait(1350);
+          if (i < 5) await wait(850);
+        }
+      }
       if (mode === 'sons') {
         await expect(p.locator('#guide')).toBeHidden();
         for (const muted of [false, true]) {
@@ -244,36 +265,44 @@ test('Névoa com toque', async ({ browser }) => {
   await phase(p, 'found');
   await p.close();
 });
-test('sessões novas com MediaPipe local e vídeo sintético por mais de um minuto', async ({ browser }) => {
-  test.setTimeout(180000);
-  await Promise.all(
-    games.map(async (mode) => {
-      const context = await browser.newContext();
-      try {
-        const p = await context.newPage(),
-          requests: string[] = [];
-        let running = false;
-        const forbidden = (url: string) => running || !url.startsWith('http://localhost:4175/');
-        context.on('request', (r) => {
-          if (forbidden(r.url())) requests.push(r.resourceType());
-        });
-        p.on('websocket', () => requests.push('socket'));
-        await context.route('**/*', (route) =>
-          forbidden(route.request().url()) ? route.abort() : route.continue(),
-        );
-        await p.goto('/');
-        await p.locator('input[value=' + mode + ']').check();
-        await press(p, 'start');
-        await expect(p.locator('body')).toHaveAttribute('data-state', 'playing', { timeout: 45000 });
-        running = true;
-        await p.waitForTimeout(65000);
-        await expect(p.locator('body')).toHaveAttribute('data-state', 'playing');
-        expect(requests, mode).toEqual([]);
-        await press(p, 'stop');
-        await expect(p.locator('video')).toHaveJSProperty('srcObject', null);
-      } finally {
-        await context.close();
-      }
-    }),
-  );
-});
+// Cada sessão tem seu próprio intervalo de 65 s e um único rastreador em execução.
+for (const mode of games) {
+  test(mode + ' com MediaPipe local e vídeo sintético por mais de um minuto', async ({ browser }) => {
+    test.setTimeout(120000);
+    const context = await browser.newContext();
+    try {
+      const p = await context.newPage(),
+        requests: string[] = [];
+      let running = false,
+        model = false;
+      const forbidden = (url: string) => running || !url.startsWith('http://localhost:4175/');
+      context.on('request', (r) => {
+        if (r.url().endsWith('/hand_landmarker.task')) model = true;
+        if (forbidden(r.url())) requests.push(r.resourceType());
+      });
+      p.on('websocket', () => requests.push('socket'));
+      await context.route('**/*', (route) =>
+        forbidden(route.request().url()) ? route.abort() : route.continue(),
+      );
+      await p.goto('/');
+      await p.locator('input[value=' + mode + ']').check();
+      await press(p, 'start');
+      await expect(p.locator('body')).toHaveAttribute('data-state', 'playing', { timeout: 45000 });
+      running = true;
+      expect(model).toBe(true);
+      expect(
+        await p
+          .locator('video')
+          .evaluate((v) => ((v as HTMLVideoElement).srcObject as MediaStream).getAudioTracks().length),
+      ).toBe(0);
+      await p.waitForTimeout(65000);
+      await expect(p.locator('body')).toHaveAttribute('data-state', 'playing');
+      await phase(p, 'ready');
+      expect(requests, mode).toEqual([]);
+      await press(p, 'stop');
+      await expect(p.locator('video')).toHaveJSProperty('srcObject', null);
+    } finally {
+      await context.close();
+    }
+  });
+}

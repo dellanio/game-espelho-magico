@@ -28,3 +28,11 @@ test('entrada coberta, mão parada, perda com nova identidade, saída e retorno'
   expect(fresh(100, 600)).toBe(true);
   expect(fresh(100, 601)).toBe(false);
 });
+test('mão encostada durante a chegada, perdida só na primeira leitura da espera', () => {
+  const gate = new Gate(),
+    h = fakeHand({ x: 0, y: 0 });
+  gate.observe(310, [h], () => true);
+  gate.observe(390, [], () => true);
+  gate.allow(400, [], () => true);
+  expect(gate.allow(600, [h], () => true)).toHaveLength(0);
+});

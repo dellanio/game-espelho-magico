@@ -109,10 +109,21 @@ export class Basket {
       this.finished = age >= 5000;
       return false;
     }
-    if (this.phase === 'arriving' && age >= this.delay + 400) this.start('ready', t);
+    if (this.phase === 'arriving' || this.phase === 'returning') {
+      const arriving = this.phase === 'arriving';
+      if (age < (arriving ? this.delay + 400 : 600)) {
+        this.gate.observe(t, hands, (h) => touches(h, { ...this.origin, radius: this.origin.w / 2 }));
+        return false;
+      }
+      if (arriving) {
+        this.phase = 'ready';
+        this.since = t;
+      }
+    }
     if (this.phase === 'returning' && age >= 600) {
       this.object = this.origin;
-      this.start('ready', t);
+      this.phase = 'ready';
+      this.since = t;
       if (this.showHint) this.hint = t;
       this.showHint = false;
     }

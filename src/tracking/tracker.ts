@@ -4,6 +4,7 @@ import type { Delegate, FromWorker, RawHand, ToWorker } from './protocol';
 export interface TrackerResult {
   time: number;
   hands: RawHand[];
+  crowded?: boolean;
 }
 
 /** Envia ao worker sempre o quadro mais recente da câmera, sem fila: quadro velho é atraso na tela. */
@@ -31,6 +32,7 @@ export class HandTracker {
   constructor(
     private readonly video: HTMLVideoElement,
     delegate: Delegate = 'GPU',
+    private readonly detectExtra = false,
   ) {
     this.delegate = delegate;
     if (!video.requestVideoFrameCallback) throw new Error('Vídeo incompatível');
@@ -62,7 +64,12 @@ export class HandTracker {
       if (this.worker === worker && !this.stopped) this.fail(event.message || 'O worker parou.');
     };
     const baseUrl = new URL('mediapipe', document.baseURI).href;
-    worker.postMessage({ type: 'init', baseUrl, delegate: this.delegate } satisfies ToWorker);
+    worker.postMessage({
+      type: 'init',
+      baseUrl,
+      delegate: this.delegate,
+      detectExtra: this.detectExtra,
+    } satisfies ToWorker);
     return worker;
   }
 

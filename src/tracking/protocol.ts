@@ -8,10 +8,10 @@ export interface RawHand {
 }
 
 export type ToWorker =
-  | { type: 'init'; baseUrl: string; delegate: Delegate }
+  | { type: 'init'; baseUrl: string; delegate: Delegate; detectExtra?: boolean }
   | { type: 'frame'; bitmap: ImageBitmap; time: number };
 
 export type FromWorker =
   | { type: 'ready' }
-  | { type: 'result'; time: number; hands: RawHand[] }
+  | { type: 'result'; time: number; hands: RawHand[]; crowded?: boolean }
   | { type: 'error'; message: string };
