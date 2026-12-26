@@ -4,7 +4,7 @@
 
 Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A criança pode participar com uma mão, observar no próprio ritmo ou parar. Não há pontos, derrota ou contagem regressiva na tela.
 
-![Escolha entre Bolhas, Imitar e Olhar junto](docs/previas/tres-modos.jpg)
+![Escolha entre Bolhas, Imitar e Olhar junto](docs/previas/jardim.jpg)
 
 ## Brincadeiras
 
@@ -14,7 +14,9 @@ Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A crian�
 
 ## Jogar com um adulto
 
-Escolha uma ilustração e clique em **Jogar**. Autorize apenas o vídeo. Para usar o mouse ou deslizar o dedo na tela, selecione **Usar mouse ou toque** antes de iniciar. Em Imitar, mova o ponteiro para cima e depois, na próxima pose, para um lado e de volta.
+Escolha uma ilustração para ver a brincadeira no espelho. A prévia é silenciosa e funciona com a câmera desligada. Use o botão na moldura para pausar e retomar. A redução de movimento deixa a prévia parada e retira as gotas do estouro das bolhas.
+
+Quando quiser começar, clique em **Jogar**. Autorize apenas o vídeo. Para usar o mouse ou deslizar o dedo na tela, selecione **Usar mouse ou toque** antes de iniciar. Em Imitar, mova o ponteiro para cima e depois, na próxima pose, para um lado e de volta.
 
 A engrenagem abre o [painel do adulto](docs/previas/painel.jpg). O som começa em 10% e pode ser desligado. Escolha cores, ritmo, redução de movimento e duração livre ou de 2, 5 e 10 minutos. A lua avisa quando faltam 15 segundos. O botão **+** prolonga a sessão por dois minutos. A pausa não consome tempo. **Pronto** aplica os ajustes e **Cancelar** desfaz as alterações. Recarregar a página restaura os padrões.
 
@@ -37,7 +39,7 @@ O vídeo é processado no navegador. Não há gravação, microfone, conta nem e
 
 **Atualização de privacidade.** Na versão inicial de Bolhas, a dependência de visão tentava enviar métricas periódicas. Recarregue a página para receber a versão corrigida. A compilação remove o coletor do MediaPipe Tasks Vision 1.5.0 e falha se não puder confirmar essa transformação. O rastreio também restringe as leituras por fetch à preparação dos arquivos locais. Ao atualizar a dependência, revise o código de privacidade e repita o teste longo.
 
-A lagoa e os personagens são originais. Os efeitos são gerados localmente com Web Audio. As fontes Fredoka e Nunito usam SIL OFL 1.1. Licenças e avisos de modificação acompanham o pacote em `mediapipe/licencas/`.
+O jardim, o espelho, a lagoa e os personagens são originais. Os efeitos são gerados localmente com Web Audio. As fontes Fredoka e Nunito usam SIL OFL 1.1. Licenças e avisos de modificação acompanham o pacote em `mediapipe/licencas/`.
 
 ## Verificações
 

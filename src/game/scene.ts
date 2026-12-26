@@ -2,7 +2,8 @@ import type { Hand } from '../core/types';
 import { Imitate } from './imitate';
 import { Look } from './look';
 import { otter, pose, ease, treasure, heartOpacity } from './otter';
-import { BubbleGame } from './bubbles';
+import { BubbleGame, POP_MS, type Bubble } from './bubbles';
+import { bubbleRipples } from './magic';
 
 /** A mão de demonstração usa as proporções da mão de teste, com o indicador no ponteiro. */
 const demoHand = new Path2D(
@@ -13,9 +14,14 @@ const demoHand = new Path2D(
 );
 
 function drawHand(ctx: CanvasRenderingContext2D, hand: Hand) {
+  const { x, y } = hand.points[8];
+  drawPointer(ctx, x, y, hand.size);
+}
+
+export function drawPointer(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   ctx.save();
-  ctx.translate(hand.points[8].x, hand.points[8].y);
-  ctx.scale(hand.size, hand.size);
+  ctx.translate(x, y);
+  ctx.scale(size, size);
   ctx.fillStyle = '#ffe1ac';
   ctx.strokeStyle = '#18546a';
   ctx.lineWidth = 0.09;
@@ -28,15 +34,58 @@ function drawHand(ctx: CanvasRenderingContext2D, hand: Hand) {
 }
 
 function drawBubble(ctx: CanvasRenderingContext2D, game: BubbleGame, now: number, reduced: boolean) {
-  const { x, y, radius } = game.bubble;
-  const t = game.progress(now);
+  soap(ctx, game.bubble, game.burstAge(now), reduced);
+}
+
+function drops(ctx: CanvasRenderingContext2D, bubble: Bubble, age: number, reduced: boolean) {
+  const { alpha, distance, size } = bubbleRipples(age, reduced);
+  if (!alpha) return;
+  ctx.save();
+  ctx.translate(bubble.x, bubble.y);
+  ctx.scale(bubble.radius, bubble.radius);
+  ctx.globalAlpha *= alpha;
+  for (let i = 0; i < 8; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 4 + 0.14);
+    ctx.translate(0, -distance);
+    ctx.scale(size, size);
+    ctx.beginPath();
+    if (i % 3 === 0) {
+      ctx.moveTo(0, -0.175);
+      ctx.quadraticCurveTo(0, -0.025, 0.13, 0);
+      ctx.quadraticCurveTo(0, 0.025, 0, 0.175);
+      ctx.quadraticCurveTo(0, 0.025, -0.13, 0);
+      ctx.quadraticCurveTo(0, -0.025, 0, -0.175);
+      ctx.fillStyle = '#ffcf63';
+    } else {
+      ctx.ellipse(0, 0, 0.064, 0.097, 0, 0, 2 * Math.PI);
+      ctx.fillStyle = i % 2 ? '#8de9f7' : '#e6bbff';
+    }
+    ctx.closePath();
+    ctx.lineWidth = 0.052;
+    ctx.strokeStyle = '#334b73';
+    ctx.stroke();
+    ctx.lineWidth = 0.029;
+    ctx.strokeStyle = '#fffef0';
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+export function soap(ctx: CanvasRenderingContext2D, bubble: Bubble, age?: number, reduced = false) {
+  const { x, y, radius } = bubble;
+  const t = age === undefined ? 0 : Math.min(1, Math.max(0, age / POP_MS));
+  if (age !== undefined) drops(ctx, bubble, age, reduced);
+  if (t === 1) return;
   // O contorno abre em arcos. Com movimento reduzido, só varia a opacidade.
   const gap = reduced ? 0 : t * 0.77;
   const scale = radius * (reduced ? 1 : 1 + 0.13 * t * (2 - t));
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-  ctx.globalAlpha = 1 - t;
+  ctx.globalAlpha *= 1 - t;
   ctx.lineCap = 'round';
 
   const film = ctx.createRadialGradient(-0.15, -0.22, 0.15, 0, 0, 1);
@@ -131,7 +180,7 @@ export function draw(
     if (pointer) drawHand(ctx, pointer);
   } else {
     if (pointer) drawHand(ctx, pointer);
-    if (game.phase !== 'waiting') drawBubble(ctx, game, now, reduced);
+    drawBubble(ctx, game, now, reduced);
   }
   ctx.canvas.dataset.phase = game.phase;
 }
@@ -149,7 +198,6 @@ export function illustration(mode: string) {
   } else if (mode === 'imitar') {
     otter(c, 141, 110, 1.16, -1.12, false);
   } else {
-    const soap = new BubbleGame({ width: 320, height: 232 });
     for (const [x, y, radius] of [
       [138, 138, 78],
       [218, 53, 40],
@@ -159,8 +207,7 @@ export function illustration(mode: string) {
       c.beginPath();
       c.arc(x, y, radius, 0, Math.PI * 2);
       c.fill();
-      soap.bubble = { x, y, radius };
-      drawBubble(c, soap, 0, false);
+      soap(c, { x, y, radius });
     }
   }
   return tile.toDataURL();

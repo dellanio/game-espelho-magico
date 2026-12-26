@@ -1,6 +1,6 @@
 # Espelho Mágico · Entregas
 
-A fase 1, Bolhas, entrou na main pelo [PR 1](https://github.com/dellanio/game-espelho-magico/pull/1). O [jogo público](https://espelho-magico-bolhas.goldenshortbread64.chatgpt.site/) mantém o mesmo endereço. As próximas branches acumulam as mudanças anteriores. Os PRs são para main e ficam abertos para revisão.
+A fase 1, Bolhas, entrou na main pelo [PR 1](https://github.com/dellanio/game-espelho-magico/pull/1). O [jogo público](https://espelho-magico-bolhas.goldenshortbread64.chatgpt.site/) mantém o mesmo endereço. As fases 2 a 5 também foram integradas à main.
 
 [Especificação](superpowers/specs/2026-12-26-espelho-magico.md) · [Continuação](superpowers/specs/2026-12-26-continuacao.md) · [Plano](superpowers/plans/2026-12-26-fases-2-a-5.md) · [Teste de Bolhas](testes/fase-1.md)
 
@@ -38,4 +38,14 @@ A tela inicial oferece câmera ou ponteiro. A pausa permite trocar de modo e a d
 
 **Verificação.** 38 testes unitários e 33 de navegador passaram, além da verificação de tipos e da compilação. O caso prolongado percorreu 65 segundos de Imitar com vídeo sintético e nenhuma requisição. Repetimos os nove testes de acabamento depois de centralizar a legenda na janela estreita. O teste físico e a auditoria visual local permanecem pendentes.
 
-As revisões de código são cumulativas. A última branch reúne toda a versão publicada. Para conferir a correção de privacidade use a fase 4 ou posterior.
+## 6 · Jardim do espelho
+
+`ajuste-espelho-encantado` · [Roteiro](testes/fase-6.md) · [Tela inicial](previas/jardim.jpg) · [Especificação](superpowers/specs/2026-12-26-espelho-encantado.md) · [Plano](superpowers/plans/2026-12-26-espelho-encantado.md)
+
+O jardim recebe três prévias no espelho. O adulto escolhe a brincadeira e pode pausar a demonstração. O rastreio e o som aguardam o início da partida. O estouro de Bolhas ganhou gotas e estrelas sem mudar o contato, o som ou o intervalo. A redução de movimento mantém uma pose fixa na entrada e só altera a opacidade da bolha tocada.
+
+A primeira conferência encontrou um corte na tela de 320 × 568 e uma sobreposição em 568 × 320. Corrigimos o espaço da moldura e dos controles. A troca de cena podia solicitar outra vez a imagem do jardim. Agora as imagens das duas orientações são carregadas na abertura.
+
+A revisão independente conferiu o código e sete capturas. A ponta da pata passava à direita da estrela em Olhar junto. Corrigimos o ângulo e incluímos uma conferência geométrica das poses animada e fixa. O controle de pausa da prévia sai da página com o espelho, para evitar ambiguidade com a pausa da partida.
+
+**Verificação.** Passaram 42 testes unitários e 40 de navegador, a conferência de tipos e a compilação. A simulação percorreu 29 tamanhos de tela, a troca de orientação e as paletas sem solicitar arquivos após a abertura. A sessão de Imitar com 65 segundos de vídeo sintético também não fez requisições durante a partida. A câmera da família, o conforto presencial e a auditoria local com Impeccable ainda precisam de conferência.

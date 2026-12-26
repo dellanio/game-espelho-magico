@@ -1,4 +1,5 @@
 import './style.css';
+import './home.css';
 import { Camera, chooseCamera, type CameraProblem } from './camera/camera';
 import { FramePacer } from './core/pacer';
 import type { Hand } from './core/types';
@@ -7,6 +8,7 @@ import { BubbleGame } from './game/bubbles';
 import { Look } from './game/look';
 import { Imitate } from './game/imitate';
 import { draw, illustration } from './game/scene';
+import { Mirror } from './game/preview';
 import { Session } from './game/session';
 import { BubbleSound } from './game/sound';
 import { HandSmoother } from './tracking/handSmoother';
@@ -20,7 +22,7 @@ function element<T extends HTMLElement = HTMLElement>(selector: string): T {
   return document.querySelector<T>(selector)!;
 }
 const video = element<HTMLVideoElement>('video');
-const canvas = element<HTMLCanvasElement>('canvas');
+const canvas = element<HTMLCanvasElement>('.scene canvas');
 const ctx = canvas.getContext('2d')!;
 const dialog = element<HTMLDialogElement>('dialog');
 const settings = element('#settings');
@@ -51,7 +53,15 @@ const farewell = element<HTMLImageElement>('#farewell');
 farewell.src = illustration('bye');
 const quickDemo = element('#quick-demo');
 const choices = document.querySelectorAll<HTMLInputElement>('[name="game"]');
-for (const choice of choices) choice.nextElementSibling!.setAttribute('src', illustration(choice.value));
+const mirror = new Mirror(element('#mirror'), element<HTMLButtonElement>('#preview-toggle'));
+function syncMirror() {
+  mirror.update(state === 'home', dialog.open, pace.value === 'slow');
+}
+for (const choice of choices) {
+  choice.nextElementSibling!.setAttribute('src', illustration(choice.value));
+  choice.onchange = () => mirror.select(choice.value);
+  if (choice.checked) mirror.select(choice.value);
+}
 let hands: Hand[] = [];
 let camera: Camera | undefined;
 let tracker: HandTracker | undefined;
@@ -71,6 +81,7 @@ const panels: Record<PanelState, [string, string, string]> = {
 function show(next: State, problem?: CameraProblem) {
   state = next;
   document.body.dataset.state = state;
+  syncMirror();
   const playing = state === 'playing';
   element('#home').hidden = state !== 'home';
   element('.scene').hidden = !playing;
@@ -289,6 +300,7 @@ function motion() {
   reduce.disabled = systemMotion.matches;
   reduce.checked = userReduced || systemMotion.matches;
   document.body.classList.toggle('reduced', reduce.checked);
+  syncMirror();
 }
 motion();
 reduce.onchange = () => {
@@ -341,6 +353,7 @@ settings.onclick = () => {
   before = preferences();
   dialog.returnValue = 'apply';
   dialog.showModal();
+  syncMirror();
   dialog.scrollTop = 0;
 };
 dialog.onclose = () => {

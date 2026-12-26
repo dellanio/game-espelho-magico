@@ -28,10 +28,36 @@ p {
 }
 body {
   min-height: 100dvh;
-  background: url('/arte/laguna.webp') center / 100% 100% no-repeat;
+  position: relative;
+  isolation: isolate;
+}
+.scenery,
+.scenery img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.scenery {
+  z-index: -1;
+  filter: var(--art, none);
+}
+body[data-state='home'] .lagoon,
+body:not([data-state='home']) .garden {
+  display: none;
+}
+@media (aspect-ratio <= 1/1) {
+  .garden.wide {
+    display: none;
+  }
+}
+@media (aspect-ratio > 1/1) {
+  .garden.tall {
+    display: none;
+  }
 }
 main,
-#home,
 .panel {
   display: flex;
   flex-direction: column;
@@ -83,47 +109,6 @@ svg {
   fill: none;
   pointer-events: none;
 }
-#home {
-  padding-bottom: 3dvh;
-}
-h1 {
-  position: relative;
-  font: 670 clamp(50px, min(19.2vw, 17.8dvh), 190px)/0.985 var(--round);
-  text-align: center;
-  letter-spacing: -0.022em;
-  color: #125171;
-  filter: drop-shadow(0 0.053em 0 #98d8ce) drop-shadow(0 0.043em 0.055em #196e7324);
-  margin: 0 0 0.53em;
-}
-h1 span {
-  display: block;
-  -webkit-text-stroke: 0.17em var(--paper);
-  paint-order: stroke fill;
-}
-h1 span + span {
-  color: #04877f;
-}
-.spark {
-  position: absolute;
-  width: 0.39em;
-  height: 0.45em;
-}
-.spark.left {
-  left: -0.54em;
-  top: 0.89em;
-  transform: rotate(-9deg);
-}
-.spark.right {
-  right: -0.35em;
-  top: -0.06em;
-  transform: rotate(8deg);
-}
-.spark.small {
-  right: -0.58em;
-  top: 0.3em;
-  width: 0.21em;
-  height: 0.25em;
-}
 .primary {
   gap: 0.46em;
   font: 630 clamp(27px, 4.35vmin, 42px)/1.2 var(--round);
@@ -140,19 +125,6 @@ h1 span + span {
 .primary svg {
   width: 0.93em;
   height: 0.93em;
-}
-.privacy {
-  display: flex;
-  gap: 0.4em;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(18px, 2.3vmin, 24px);
-  text-align: center;
-  margin-top: clamp(28px, 5dvh, 64px);
-}
-.privacy svg {
-  width: 1.16em;
-  height: 1.16em;
 }
 .controls {
   position: absolute;
@@ -333,19 +305,17 @@ input:disabled {
 button:active {
   transform: translateY(2px);
 }
-@media (max-aspect-ratio: 6/5) {
-  body {
-    background-image: url('/arte/laguna-vertical.webp');
+@media (aspect-ratio <= 6/5) {
+  .lagoon.wide {
+    display: none;
   }
-  .privacy {
-    max-width: 90vw;
+}
+@media (aspect-ratio > 6/5) {
+  .lagoon.tall {
+    display: none;
   }
 }
 @media (max-width: 480px) {
-  .privacy {
-    font-size: 18px;
-    max-width: 260px;
-  }
   #mode {
     position: fixed;
     bottom: 12px;
@@ -356,19 +326,9 @@ button:active {
   main {
     padding: 72px 12px 15px;
   }
-  #home {
-    padding: 0;
-  }
-  h1 {
-    font-size: min(16dvh, 14vw);
-    margin-bottom: 0.38em;
-  }
   .primary {
     min-height: 2.1em;
     padding: 0.25em 1em;
-  }
-  .privacy {
-    margin-top: 22px;
   }
   .panel {
     padding: 17px;
@@ -386,78 +346,6 @@ button:active {
   }
 }
 
-#home {
-  width: 100%;
-  padding-bottom: 0;
-}
-h1 {
-  font-size: clamp(45px, min(14.4vw, 12dvh), 154px);
-  margin-bottom: 0.36em;
-}
-.choices {
-  display: flex;
-  justify-content: center;
-  gap: clamp(8px, 2vmin, 28px);
-  margin-bottom: clamp(28px, 4.5dvh, 60px);
-}
-.choices label {
-  text-align: center;
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  width: clamp(94px, min(28vw, 24dvh), 254px);
-  padding: 0.35em 0 0.52em;
-  border: 4px solid var(--paper);
-  border-radius: clamp(24px, 4.7vmin, 52px);
-  font: 575 clamp(18px, 3.35vmin, 34px)/1.18 var(--round);
-  background: linear-gradient(#fffffa, #ecfff8);
-  box-shadow:
-    0 5px #93d9cc,
-    0 11px 22px #054b6524;
-  cursor: pointer;
-}
-.choices img {
-  width: 84%;
-  display: block;
-  aspect-ratio: 320/232;
-  pointer-events: none;
-}
-.choices input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-.choices label:has(:checked) {
-  border-color: #007970;
-  background: linear-gradient(#fff7ce, #fffdf2);
-  box-shadow:
-    0 5px #00665f,
-    0 12px 22px #054b6526;
-}
-.choices label:has(:checked)::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  top: -0.4em;
-  right: -0.32em;
-  height: 1.24em;
-  width: 1.24em;
-  border-radius: 100%;
-  border: 3px solid white;
-  background: #007970
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center/cover;
-}
-.choices label:has(:focus-visible) {
-  outline: 4px solid var(--ink);
-  outline-offset: 6px;
-}
-.privacy {
-  margin-top: max(22px, 3.8dvh);
-}
 #guide {
   position: fixed;
   bottom: max(var(--offset), env(safe-area-inset-bottom));
@@ -465,32 +353,9 @@ h1 {
   display: flex;
   gap: 12px;
 }
-#change {
-  margin-bottom: -12px;
-}
 @media (max-height: 540px) and (orientation: landscape) {
   main {
     padding: 16px 12px;
-  }
-  #home {
-    display: grid;
-    grid-template-columns: 36% 52%;
-    justify-items: center;
-    gap: 18px 12px;
-    padding-top: 32px;
-  }
-  h1 {
-    font-size: min(7.1vw, 14dvh);
-    margin: 0;
-  }
-  .choices {
-    margin: 0;
-  }
-  .choices label {
-    width: min(15vw, 32dvh);
-  }
-  .privacy {
-    margin: 0;
   }
   .panel {
     margin-top: 56px;
@@ -503,24 +368,6 @@ body[data-palette='mist'] {
 }
 body[data-palette='lilac'] {
   --art: hue-rotate(74deg) saturate(0.76);
-}
-body:is([data-palette='mist'], [data-palette='lilac']) {
-  position: relative;
-  isolation: isolate;
-  background-image: none;
-}
-body:is([data-palette='mist'], [data-palette='lilac'])::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url('/arte/laguna.webp') center / 100% 100% no-repeat;
-  filter: var(--art);
-}
-@media (max-aspect-ratio: 6/5) {
-  body:is([data-palette='mist'], [data-palette='lilac'])::before {
-    background-image: url('/arte/laguna-vertical.webp');
-  }
 }
 canvas,
 .choices img {
@@ -621,32 +468,6 @@ input[type='range'] {
   margin: 4px 0 12px;
 }
 
-/* O adulto escolhe o dispositivo antes de dar início à cena. */
-.input-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.privacy {
-  margin-top: clamp(18px, 3.5dvh, 46px);
-}
-#quick-demo {
-  color: var(--ink);
-  background: #fffff7ef;
-  box-shadow: 0 2px #70bdb3;
-  font-weight: 850;
-  min-height: 44px;
-  padding: 6px 22px;
-  margin-top: 8px;
-}
-.choices label {
-  transition: transform 180ms ease;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  body:not(.reduced) .choices label:hover {
-    transform: translateY(-3px);
-  }
-}
 #farewell {
   width: min(200px, 27dvh);
   height: auto;
@@ -671,15 +492,6 @@ input[type='range'] {
   margin-top: 6px;
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  .privacy {
-    margin: 0;
-  }
-  .input-choice {
-    gap: 4px;
-  }
-  #quick-demo {
-    margin: 0;
-  }
   .exits {
     flex-direction: row;
     gap: 12px;
@@ -687,10 +499,6 @@ input[type='range'] {
   }
   .exits .flat {
     font-size: 19px;
-  }
-  #home {
-    padding-top: 46px;
-    gap: 8px;
   }
   #farewell {
     width: min(130px, 24dvh);
@@ -700,40 +508,9 @@ input[type='range'] {
     width: min(92vw, 440px);
   }
 }
-@media (max-width: 600px) and (orientation: landscape) {
-  #home {
-    grid-template-columns: 38% 60%;
-    padding-top: 54px;
-  }
-  #start {
-    min-width: 7em;
-    font-size: 24px;
-  }
-  .choices label {
-    width: 16vw;
-    line-height: 1.05;
-  }
-}
-@media (max-width: 360px) {
-  .choices {
-    gap: 6px;
-  }
-  .choices label {
-    width: 29vw;
-  }
-  .privacy {
-    margin-top: 17px;
-  }
-}
 @media (max-height: 640px) and (orientation: portrait) {
   main {
     padding-bottom: 16px;
-  }
-  h1 {
-    font-size: min(13vw, 10dvh);
-  }
-  .choices {
-    margin-bottom: 22px;
   }
   .primary {
     min-height: 56px;
