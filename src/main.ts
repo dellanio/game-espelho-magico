@@ -7,6 +7,7 @@ import { BubbleGame } from './game/bubbles';
 import { Look } from './game/look';
 import { Imitate } from './game/imitate';
 import { draw, illustration } from './game/scene';
+import { Session } from './game/session';
 import { BubbleSound } from './game/sound';
 import { HandSmoother } from './tracking/handSmoother';
 import type { Delegate } from './tracking/protocol';
@@ -28,6 +29,10 @@ const reduce = element<HTMLInputElement>('#reduce');
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const simulation = element<HTMLInputElement>('#simulate');
 const volume = element<HTMLInputElement>('#volume');
+const palette = element<HTMLSelectElement>('#colors');
+const pace = element<HTMLSelectElement>('#pace');
+const duration = element<HTMLSelectElement>('#duration');
+const goodbye = element('#goodbye');
 const sound = new BubbleSound();
 const mute = element('#sound');
 const finish = element('#finish');
@@ -39,9 +44,9 @@ const dimensions = () => ({ width: innerWidth, height: innerHeight });
 
 let state: State = 'home';
 let game: BubbleGame | Imitate | Look;
-let elapsed = 0;
-let started = 0;
-const time = () => elapsed + performance.now() - started;
+let session = new Session();
+let alarm = 0;
+const time = () => session.motion(performance.now());
 const choices = document.querySelectorAll<HTMLInputElement>('[name="game"]');
 for (const choice of choices) choice.nextElementSibling!.setAttribute('src', illustration(choice.value));
 let hands: Hand[] = [];
@@ -109,14 +114,39 @@ function frame(now: number) {
   animation = requestAnimationFrame(frame);
 }
 
+function schedule() {
+  clearTimeout(alarm);
+  if (state !== 'playing') return;
+  const now = performance.now();
+  const remaining = session.remaining(now);
+  if (remaining <= 0) {
+    interrupt('ended');
+    return;
+  }
+  goodbye.hidden = !session.warning(now);
+  if (Number.isFinite(remaining)) {
+    alarm = window.setTimeout(schedule, Math.ceil(remaining - (goodbye.hidden ? 15000 : 0)));
+  }
+}
+
+element('#extend').onclick = () => {
+  if (state !== 'playing' || !session.warning(performance.now())) return;
+  session.extend();
+  schedule();
+  pause.focus();
+};
+
 function playing() {
   clearTimeout(timeout);
-  started = performance.now();
+  session.resume(performance.now(), pace.value === 'slow');
   show('playing');
+  schedule();
   animation = requestAnimationFrame(frame);
 }
 
 function release() {
+  clearTimeout(alarm);
+  goodbye.hidden = true;
   cancelAnimationFrame(animation);
   clearTimeout(timeout);
   tracker?.stop();
@@ -130,7 +160,7 @@ function release() {
 }
 
 function interrupt(next: 'paused' | 'ended' | 'error', problem?: CameraProblem) {
-  if (state === 'playing') elapsed = time();
+  if (state === 'playing') session.pause(performance.now());
   release();
   show(next, problem);
 }
@@ -160,7 +190,8 @@ async function openCamera(current: HandTracker) {
 
 function begin() {
   if (state === 'home') {
-    elapsed = 0;
+    session = new Session();
+    session.configure(Number(duration.value));
     delete canvas.dataset.cue;
     const mode = element<HTMLInputElement>('[name="game"]:checked').value;
     game =
@@ -227,8 +258,7 @@ sound.onUnavailable = () => {
   element('#audio-warning').hidden = false;
 };
 volume.oninput = () => {
-  sound.setLevel(volume.valueAsNumber);
-  syncSound();
+  element('output').textContent = volume.value + '%';
 };
 mute.onclick = () => {
   sound.toggle();
@@ -243,20 +273,77 @@ function mode() {
     : 'A imagem fica só neste dispositivo.';
 }
 simulation.checked = new URLSearchParams(location.search).has('simulado');
-simulation.onchange = mode;
 mode();
+
+let userReduced = false;
 function motion() {
   reduce.disabled = systemMotion.matches;
-  if (systemMotion.matches) reduce.checked = true;
+  reduce.checked = userReduced || systemMotion.matches;
+  document.body.classList.toggle('reduced', reduce.checked);
 }
 motion();
+reduce.onchange = () => {
+  userReduced = reduce.checked;
+};
 systemMotion.addEventListener('change', motion);
 
+function preferences() {
+  return {
+    volume: sound.level,
+    palette: palette.value,
+    pace: pace.value,
+    duration: duration.value,
+    centered: centered.checked,
+    reduced: userReduced,
+    demo: simulation.checked,
+  };
+}
+let before = preferences();
+function loadPreferences(p: ReturnType<typeof preferences>) {
+  palette.value = p.palette;
+  pace.value = p.pace;
+  duration.value = p.duration;
+  centered.checked = p.centered;
+  userReduced = p.reduced;
+  motion();
+  simulation.checked = p.demo;
+  volume.value = String(p.volume);
+  element('output').textContent = p.volume + '%';
+  hint();
+}
+function hint() {
+  element('#hint').hidden = duration.value === '0';
+}
+duration.onchange = hint;
+element('#restore').onclick = () => {
+  // O teste sem câmera e o silêncio são decisões explícitas, inclusive ao restaurar.
+  loadPreferences({
+    volume: volume.valueAsNumber && before.volume ? 10 : 0,
+    palette: 'lagoon',
+    pace: 'normal',
+    duration: '0',
+    centered: false,
+    reduced: false,
+    demo: simulation.checked,
+  });
+};
 settings.onclick = () => {
   if (state === 'playing') interrupt('paused');
+  before = preferences();
+  dialog.returnValue = 'apply';
   dialog.showModal();
+  dialog.scrollTop = 0;
 };
-dialog.onclose = () => settings.focus();
+dialog.onclose = () => {
+  if (dialog.returnValue === 'cancel') loadPreferences(before);
+  sound.setLevel(volume.valueAsNumber);
+  syncSound();
+  document.body.dataset.palette = palette.value;
+  motion();
+  mode();
+  if (state === 'paused' || state === 'error') session.configure(Number(duration.value));
+  settings.focus();
+};
 start.onclick = begin;
 element('#change').onclick = () => show('home');
 element('#repeat').onclick = () => {
