@@ -6,7 +6,7 @@ import type { Hand } from './core/types';
 import { fakeHand } from './dev/fakeHand';
 import { BubbleGame } from './game/bubbles';
 import { Look } from './game/look';
-import { Imitate } from './game/imitate';
+import { Imitate, palm, instructions } from './game/imitate';
 import { draw, illustration } from './game/scene';
 import { Mirror } from './game/preview';
 import { Session } from './game/session';
@@ -26,6 +26,7 @@ const canvas = element<HTMLCanvasElement>('.scene canvas');
 const ctx = canvas.getContext('2d')!;
 const dialog = element<HTMLDialogElement>('dialog');
 const settings = element('#settings');
+const paws = element<HTMLInputElement>('#paws');
 const centered = element<HTMLInputElement>('#center');
 const reduce = element<HTMLInputElement>('#reduce');
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -63,6 +64,7 @@ for (const choice of choices) {
   if (choice.checked) mirror.select(choice.value);
 }
 let hands: Hand[] = [];
+let lastHandsAt = 0;
 let camera: Camera | undefined;
 let tracker: HandTracker | undefined;
 let delegate: Delegate = 'GPU';
@@ -122,9 +124,21 @@ function layout() {
 function frame(now: number) {
   if (state !== 'playing') return;
   if (pacer.shouldDraw(now)) {
+    // Não manter uma patinha congelada se a câmera parar de devolver quadros.
+    if (game instanceof Imitate && !simulation.checked && hands.length && now - lastHandsAt > 500) {
+      hands = [];
+      game.resetView();
+    }
     const t = time();
     if (game.step(t, hands)) sound.pop();
-    draw(ctx, game, t, systemMotion.matches || reduce.checked, simulation.checked ? hands[0] : undefined);
+    draw(
+      ctx,
+      game,
+      t,
+      systemMotion.matches || reduce.checked,
+      simulation.checked ? hands[0] : undefined,
+      paws.checked ? hands : [],
+    );
   }
   animation = requestAnimationFrame(frame);
 }
@@ -169,6 +183,7 @@ function release() {
   camera?.stop();
   camera = undefined;
   sound.close();
+  if (game instanceof Imitate) game.resetView();
   hands = [];
   smoother.reset();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -220,7 +235,7 @@ function begin() {
       game instanceof Look
         ? 'Olhar junto. Acompanhe a pata da lontrinha.'
         : game instanceof Imitate
-          ? 'Imitar. Levante a mão ou acene com a lontrinha.'
+          ? 'Imitar. ' + instructions[game.cue]
           : 'Bolhas. Toque na bolha com qualquer parte da mão.',
     );
   } else game.resetView(dimensions(), centered.checked);
@@ -252,6 +267,7 @@ function begin() {
       clearTimeout(timeout);
       timeout = window.setTimeout(trackingError, 6000);
       const size = { width: video.videoWidth, height: video.videoHeight };
+      lastHandsAt = performance.now();
       hands = smoother.update(result.hands, result.time, size, dimensions()).hands;
       if (game instanceof Imitate && game.step(time(), hands)) sound.pop();
       pacer.handResult(performance.now(), current.latency);
@@ -315,6 +331,7 @@ function preferences() {
     pace: pace.value,
     duration: duration.value,
     centered: centered.checked,
+    paws: paws.checked,
     reduced: userReduced,
     demo: simulation.checked,
   };
@@ -325,6 +342,7 @@ function loadPreferences(p: ReturnType<typeof preferences>) {
   pace.value = p.pace;
   duration.value = p.duration;
   centered.checked = p.centered;
+  paws.checked = p.paws;
   userReduced = p.reduced;
   motion();
   simulation.checked = p.demo;
@@ -344,6 +362,7 @@ element('#restore').onclick = () => {
     pace: 'normal',
     duration: '0',
     centered: false,
+    paws: true,
     reduced: false,
     demo: simulation.checked,
   });
@@ -402,14 +421,21 @@ window.addEventListener('resize', () => {
 
 function pointer(event: PointerEvent) {
   if (state !== 'playing' || !simulation.checked) return;
-  hands = [
-    fakeHand({
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14),
-    }),
-  ];
+  const hand = fakeHand({
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14),
+  });
+  // A palma, em vez da ponta do indicador, acompanha o toque em Imitar.
+  if (game instanceof Imitate) {
+    const center = palm(hand);
+    for (const point of hand.points) {
+      point.x += event.clientX - center.x;
+      point.y += event.clientY - center.y;
+    }
+  }
+  hands = [hand];
 }
 canvas.onpointermove = (event) => {
   if (!event.isPrimary) return;
