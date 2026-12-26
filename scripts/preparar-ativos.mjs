@@ -27,3 +27,15 @@ if (!exists) {
   await rename(`${model}.parcial`, model);
   console.log(`Modelo salvo (${(data.length / 1e6).toFixed(1)} MB).`);
 }
+
+// Os avisos de redistribuição acompanham a versão local e o pacote de produção.
+const licenses = path.join(target, 'licencas');
+await mkdir(licenses, { recursive: true });
+for (const [source, name] of [
+  ['@fontsource-variable/fredoka/LICENSE', 'fredoka.txt'],
+  ['@fontsource-variable/nunito/LICENSE', 'nunito.txt'],
+  ['@mediapipe/tasks-vision/LICENSE', 'mediapipe.txt'],
+  ['@mediapipe/tasks-vision/NOTICE', 'mediapipe-avisos.txt'],
+]) {
+  await copyFile(path.join(root, 'node_modules', source), path.join(licenses, name));
+}

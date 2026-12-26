@@ -8,16 +8,20 @@
   },
   "scripts": {
     "ativos": "node scripts/preparar-ativos.mjs",
-    "dev": "npm run ativos && vite",
+    "dev": "npm run build && vite preview --strictPort --port 5175 --bypass-lock",
     "build": "npm run ativos && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "^6.0.0",
+    "@fontsource-variable/nunito": "^6.0.0",
     "@mediapipe/tasks-vision": "^1.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
