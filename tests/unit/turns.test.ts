@@ -121,3 +121,14 @@ test('janela quadrada ainda separa o barco das duas peças', () => {
     (g.target.w + g.boat.w) / 2 + 16,
   );
 });
+test('a simulação depois de uma falha com três mãos continua jogável', () => {
+  const g = new Turns(view, false);
+  g.step(800, []);
+  g.crowded(true);
+  g.step(900, []);
+  g.pause(910);
+  g.resetView(view, false, 910);
+  g.releasePointer();
+  g.step(980, [hand(g.target)]);
+  expect(g.phase).toBe('placing');
+});

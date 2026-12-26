@@ -44,6 +44,7 @@ export class Turns {
     this.pause(t);
   }
   pause(t: number) {
+    this.blocked = false;
     this.gate.reset();
     if (this.phase === 'placing') {
       this.silent = true;
