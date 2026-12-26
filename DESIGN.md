@@ -29,3 +29,7 @@ A cesta baixa de palha tem uma placa clara com três contornos. Cada entrega pre
 ## Sons no ar
 
 Três discos creme ficam ao redor da criança. A espiral turquesa do caracol, o leque da concha e as cinco pétalas da flor distinguem as áreas sem depender da cor. Cada toque clareia um disco e abre um único anel. A redução de movimento retira o anel. No espelho, a mão demonstra dois contatos sem áudio.
+
+## Minha vez, sua vez
+
+O último cartão mostra **Minha vez** e tem o nome acessível **Minha vez, sua vez**. A indicação para o adulto fica perto de Jogar ou na pausa nas janelas pequenas. O barco se completa na ordem do casco à lontrinha. Um anel dourado estável marca a peça da vez e um círculo tracejado suave indica o próximo lado. A troca usa opacidade. Sem movimento reduzido, a lontrinha acena ao chegar e o barco balança durante a despedida.

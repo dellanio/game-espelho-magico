@@ -4,7 +4,7 @@
 
 Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A criança pode participar com uma mão, observar no próprio ritmo ou parar. Não há pontos, derrota ou contagem regressiva na tela.
 
-![Escolha entre Bolhas, Imitar e Olhar junto](docs/previas/jardim.jpg)
+![Jardim do Espelho Mágico com uma faixa de brincadeiras](docs/previas/vitrine.webp)
 
 ## Brincadeiras
 
@@ -14,6 +14,9 @@ Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A crian�
 - **[Névoa](docs/testes/fase-8.md)** — passe a mão pela névoa para encontrar quatro bichinhos. Ao final, eles aparecem juntos.
 - **[Cesta](docs/testes/fase-9.md)** — encoste na estrela ou na concha e leve até a cesta com a mesma figura. A mão pode ficar aberta ou fechada.
 - **[Sons no ar](docs/testes/fase-10.md)** — toque no caracol, na concha e na flor para ouvir três notas. Em silêncio, a luz mostra qual disco respondeu.
+- **[Minha vez, sua vez](docs/testes/fase-11.md)** — monte o barquinho alternando os lados, em dupla ou sozinho. A peça iluminada vai para o barco ao toque.
+
+Em **Minha vez**, o lado iluminado indica a vez. Se o modelo detectar mais de duas mãos, a peça espera. É possível brincar sozinho. Em **Sons no ar**, as três figuras ficam disponíveis até o encerramento ou o limite de duração.
 
 ## Jogar com um adulto
 
