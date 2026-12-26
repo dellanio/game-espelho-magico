@@ -4,7 +4,8 @@ import { FramePacer } from './core/pacer';
 import type { Hand } from './core/types';
 import { fakeHand } from './dev/fakeHand';
 import { BubbleGame } from './game/bubbles';
-import { draw } from './game/scene';
+import { Imitate } from './game/imitate';
+import { draw, illustration } from './game/scene';
 import { BubbleSound } from './game/sound';
 import { HandSmoother } from './tracking/handSmoother';
 import type { Delegate } from './tracking/protocol';
@@ -36,7 +37,12 @@ const pause = element('#pause');
 const dimensions = () => ({ width: innerWidth, height: innerHeight });
 
 let state: State = 'home';
-let game: BubbleGame;
+let game: BubbleGame | Imitate;
+let elapsed = 0;
+let started = 0;
+const time = () => elapsed + performance.now() - started;
+const choices = document.querySelectorAll<HTMLInputElement>('[name="game"]');
+for (const choice of choices) choice.nextElementSibling!.setAttribute('src', illustration(choice.value));
 let hands: Hand[] = [];
 let camera: Camera | undefined;
 let tracker: HandTracker | undefined;
@@ -60,6 +66,8 @@ function show(next: State, problem?: CameraProblem) {
   element('#home').hidden = state !== 'home';
   element('.scene').hidden = !playing;
   pause.hidden = element('#stop').hidden = !playing;
+  element('#guide').hidden = !playing || game instanceof BubbleGame;
+  element('#change').hidden = state !== 'paused';
   element('#mode').hidden = !playing || !simulation.checked;
   video.hidden = simulation.checked;
   element('#simulate-option').hidden = state !== 'home';
@@ -93,14 +101,16 @@ function layout() {
 function frame(now: number) {
   if (state !== 'playing') return;
   if (pacer.shouldDraw(now)) {
-    if (game.step(now, hands)) sound.pop();
-    draw(ctx, game, now, systemMotion.matches || reduce.checked, simulation.checked ? hands[0] : undefined);
+    const t = time();
+    if (game.step(t, hands)) sound.pop();
+    draw(ctx, game, t, systemMotion.matches || reduce.checked, simulation.checked ? hands[0] : undefined);
   }
   animation = requestAnimationFrame(frame);
 }
 
 function playing() {
   clearTimeout(timeout);
+  started = performance.now();
   show('playing');
   animation = requestAnimationFrame(frame);
 }
@@ -119,6 +129,7 @@ function release() {
 }
 
 function interrupt(next: 'paused' | 'ended' | 'error', problem?: CameraProblem) {
+  if (state === 'playing') elapsed = time();
   release();
   show(next, problem);
 }
@@ -147,14 +158,24 @@ async function openCamera(current: HandTracker) {
 }
 
 function begin() {
-  if (state === 'home') game = new BubbleGame(dimensions(), centered.checked);
-  else game.resetView(dimensions(), centered.checked);
+  if (state === 'home') {
+    elapsed = 0;
+    delete canvas.dataset.cue;
+    const mode = element<HTMLInputElement>('[name="game"]:checked').value;
+    game = mode === 'imitar' ? new Imitate() : new BubbleGame(dimensions(), centered.checked);
+    canvas.setAttribute(
+      'aria-label',
+      game instanceof Imitate
+        ? 'Imitar. Levante a mão ou acene com a lontrinha.'
+        : 'Bolhas. Toque na bolha com qualquer parte da mão.',
+    );
+  } else game.resetView(dimensions(), centered.checked);
   layout();
   pacer = new FramePacer();
   sound.unlock();
   show('loading');
   if (simulation.checked) {
-    game.releasePointer();
+    if (game instanceof BubbleGame) game.releasePointer();
     playing();
     return;
   }
@@ -178,6 +199,7 @@ function begin() {
       timeout = window.setTimeout(trackingError, 6000);
       const size = { width: video.videoWidth, height: video.videoHeight };
       hands = smoother.update(result.hands, result.time, size, dimensions()).hands;
+      if (game instanceof Imitate && game.step(time(), hands)) sound.pop();
       pacer.handResult(performance.now(), current.latency);
     };
   } catch {
@@ -228,6 +250,13 @@ settings.onclick = () => {
 };
 dialog.onclose = () => settings.focus();
 start.onclick = begin;
+element('#change').onclick = () => show('home');
+element('#repeat').onclick = () => {
+  if (game instanceof Imitate) game.repeat(time());
+};
+element('#advance').onclick = () => {
+  if (game instanceof Imitate) game.advance(time());
+};
 tryDemo.onclick = () => {
   simulation.checked = true;
   mode();
@@ -257,21 +286,38 @@ window.addEventListener('resize', () => {
 function pointer(event: PointerEvent) {
   if (state !== 'playing' || !simulation.checked) return;
   hands = [
-    fakeHand({ x: event.clientX, y: event.clientY, size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14) }),
+    fakeHand({
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14),
+    }),
   ];
 }
-canvas.onpointermove = pointer;
+canvas.onpointermove = (event) => {
+  if (!event.isPrimary) return;
+  pointer(event);
+  if (state === 'playing' && simulation.checked && game instanceof Imitate && game.step(time(), hands))
+    sound.pop();
+};
 canvas.onpointerdown = (event) => {
+  if (!event.isPrimary) return;
   if (!simulation.checked || state !== 'playing') return;
   pointer(event);
   // Um toque curto pode começar e terminar entre dois desenhos.
-  if (game.step(performance.now(), hands)) sound.pop();
+  if (game.step(time(), hands)) sound.pop();
 };
-canvas.onpointerleave = canvas.onpointercancel = () => {
-  if (simulation.checked) hands = [];
+canvas.onpointerleave = canvas.onpointercancel = (event) => {
+  if (!event.isPrimary) return;
+  if (simulation.checked) {
+    hands = [];
+    if (game instanceof Imitate) game.resetView();
+  }
 };
 canvas.onpointerup = (event) => {
+  if (!event.isPrimary) return;
   if (!simulation.checked || event.pointerType === 'mouse') return;
   hands = [];
-  game.releasePointer();
+  if (game instanceof Imitate) game.resetView();
+  if (game instanceof BubbleGame) game.releasePointer();
 };

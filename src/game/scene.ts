@@ -1,5 +1,7 @@
 import type { Hand } from '../core/types';
-import type { BubbleGame } from './bubbles';
+import { Imitate } from './imitate';
+import { otter, pose } from './otter';
+import { BubbleGame } from './bubbles';
 
 /** A mão de demonstração usa as proporções da mão de teste, com o indicador no ponteiro. */
 const demoHand = new Path2D(
@@ -77,13 +79,46 @@ function drawBubble(ctx: CanvasRenderingContext2D, game: BubbleGame, now: number
 
 export function draw(
   ctx: CanvasRenderingContext2D,
-  game: BubbleGame,
+  game: BubbleGame | Imitate,
   now: number,
   reduced: boolean,
   pointer?: Hand,
 ) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  if (pointer) drawHand(ctx, pointer);
-  if (game.phase !== 'waiting') drawBubble(ctx, game, now, reduced);
+  if (game instanceof Imitate) {
+    const scale = Math.min(innerHeight / 470, innerWidth / 330);
+    const x = Math.max(85 * scale, innerWidth * 0.23);
+    otter(ctx, x, innerHeight * 0.52, scale, pose(game, now, reduced), game.phase === 'happy');
+    ctx.canvas.dataset.cue = game.cue;
+    if (pointer) drawHand(ctx, pointer);
+  } else {
+    if (pointer) drawHand(ctx, pointer);
+    if (game.phase !== 'waiting') drawBubble(ctx, game, now, reduced);
+  }
   ctx.canvas.dataset.phase = game.phase;
+}
+
+export function illustration(mode: string) {
+  const tile = document.createElement('canvas');
+  tile.width = 320;
+  tile.height = 232;
+  const c = tile.getContext('2d')!;
+  if (mode === 'imitar') {
+    otter(c, 141, 110, 1.16, -1.12, false);
+  } else {
+    const soap = new BubbleGame({ width: 320, height: 232 });
+    for (const [x, y, radius] of [
+      [138, 138, 78],
+      [218, 53, 40],
+      [72, 54, 22],
+    ]) {
+      c.fillStyle = '#67d4e5';
+      c.beginPath();
+      c.arc(x, y, radius, 0, Math.PI * 2);
+      c.fill();
+      soap.bubble = { x, y, radius };
+      drawBubble(c, soap, 0, false);
+    }
+  }
+  return tile.toDataURL();
 }
