@@ -64,6 +64,9 @@ export class Basket {
     if (this.phase === 'delivering') this.next(t);
     else if (this.phase === 'returning' || this.phase === 'carrying') this.start('ready', t);
   }
+  route(to: Vec2, t: number) {
+    return constrain(this.v, between(this.from, to, t));
+  }
   accepts(b: Box, p: Vec2) {
     return (
       distance(p, this.origin) >= this.origin.w / 2 &&
@@ -119,9 +122,9 @@ export class Basket {
     }
     if (this.hint !== undefined && t - this.hint >= 1200) this.hint = undefined;
     if (this.phase === 'ready') {
-      const entrants = this.gate.allow(t, hands, (h) =>
-        touches(h, { ...this.object, radius: this.object.w / 2 }),
-      );
+      const onObject = (h: Hand) => touches(h, { ...this.object, radius: this.object.w / 2 });
+      if (this.lost !== undefined && hands.some(onObject)) this.lost = t;
+      const entrants = this.gate.allow(t, hands, onObject);
       const h = entrants.sort((a, b) => distance(palm(a), this.object) - distance(palm(b), this.object))[0];
       if (h) {
         this.start('carrying', t);
@@ -143,7 +146,7 @@ export class Basket {
         return false;
       }
       this.last = t;
-      this.object = constrain(this.v, between(this.from, palm(h), age / 300));
+      this.object = this.route(palm(h), age / 300);
       if (this.accepts(this.target, this.object)) {
         this.duration = 500;
         this.start('delivering', t);

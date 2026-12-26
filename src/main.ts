@@ -192,7 +192,7 @@ function frame(now: number) {
     // Não manter uma patinha congelada se a câmera parar de devolver quadros.
     if ((round.palm || round.measured) && !simulation.checked && hands.length && !fresh(lastHandsAt, now)) {
       hands = [];
-      if (round.palm) round.game.resetView(dimensions(), centered.checked, time());
+      if (round.palm && !round.measured) round.game.resetView(dimensions(), centered.checked, time());
     }
     const t = time();
     playStep(t);
@@ -488,7 +488,7 @@ function pointer(event: PointerEvent) {
     y: event.clientY,
     size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14),
   });
-  // A palma, em vez da ponta do indicador, acompanha o toque em Imitar.
+  // A palma, em vez da ponta do indicador, acompanha o toque em Imitar e Cesta.
   if (round.palm) {
     const center = palm(hand);
     for (const point of hand.points) {

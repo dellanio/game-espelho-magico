@@ -148,3 +148,28 @@ test('outra identificação depois de meio segundo não pega sem se mover', () =
   g.step(3850, [hand({ ...g.origin, x: g.origin.x + 21 }, 2)]);
   expect(g.phase).toBe('carrying');
 });
+
+test('novo contato suspende a volta, mesmo antes de mover a palma', () => {
+  const g = ready();
+  g.step(3100, [hand(g.origin)]);
+  g.step(3600, []);
+  g.step(3700, [hand(g.origin, 2)]);
+  g.step(7600, [hand(g.origin, 2)]);
+  expect(g.phase).toBe('ready');
+  g.step(10599, []);
+  expect(g.phase).toBe('ready');
+  g.step(10600, []);
+  expect(g.phase).toBe('returning');
+});
+test('margens também no trajeto de repetir e avançar a partir dos cantos', () => {
+  for (const [w, h] of windows) {
+    const v = screen(w, h),
+      g = new Basket(v, false);
+    for (const x of [0, w * 0.5, w])
+      for (const y of [0, h]) {
+        g.from = { ...g.origin, x, y };
+        for (const to of [g.left, g.right, g.origin])
+          for (let i = 0; i <= 20; i++) expect(free(v, g.route(to, i / 20))).toBe(true);
+      }
+  }
+});
