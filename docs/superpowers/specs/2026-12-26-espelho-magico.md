@@ -1,6 +1,6 @@
 # Espelho Mágico
 
-**Especificação do jogo completo · 26/12/2026 · Em aprovação**
+**Especificação do jogo completo · 26/12/2026 · Aprovada**
 
 Uma criança de 2 a 10 anos se vê como num espelho. Uma bolha aparece ao alcance da mão. Quando a criança encosta nela, a bolha se desfaz suavemente. A criança pode repetir a descoberta, observar sem tocar ou parar quando quiser. Um adulto acompanha a brincadeira e controla a sessão.
 
@@ -138,10 +138,10 @@ A referência é a base `5fb4283` em `main`. Manter Vite 8, TypeScript com verif
 ## 6. Entrega e validação
 
 1. **Plano inicial aprovado.** Nome, faixa etária, ausência de leitura obrigatória, som baixo e visibilidade atual do repositório já foram decididos.
-2. **Especificação em aprovação.** Após o OK, detalhar a primeira fase em `docs/superpowers/plans/`. Conduzir manualmente a sequência do Superpowers. Confirmar as ferramentas de movimento `animate` e `review-animations` antes de usá-las. As cópias de referência ficam no projeto local `templates-dellanio`.
-3. **Prévia visual para aprovação.** UI UX Pro Max orienta a criação. Demonstrar o estado inicial, uma interação e a pausa com material sintético. Aguardar aprovação antes de programar a tela. Em fases com nova interface, repetir essa validação.
+2. **Especificação aprovada.** Detalhar a primeira fase em `docs/superpowers/plans/`. Conduzir manualmente a sequência do Superpowers. Confirmar as ferramentas de movimento `animate` e `review-animations` antes de usá-las. As cópias de referência ficam no projeto local `templates-dellanio`.
+3. **Prévia visual para aprovação.** UI UX Pro Max orienta a criação. Demonstrar o estado inicial, uma interação e a pausa com material sintético. O responsável autorizou antecipadamente a continuidade após a prévia.
 4. **Uma fase por vez.** Escrever primeiro um teste que falha pelo comportamento ausente. Implementar, verificar e refatorar mantendo o teste. Executar `npm test`, `npm run typecheck`, build e testes Playwright com mão simulada. Incluir ao menos um cenário próprio da fase e verificar regressões nas anteriores.
 5. **Revisão e entrega.** Fazer revisão independente do diff, dos testes e das evidências. Se indisponível, declarar a autorrevisão feita em passagem separada. Atualizar `docs/HANDOFF.md` e `docs/testes/fase-N.md` com resultados, limitações e roteiro reproduzível. Manter uma branch e um PR por fase, começando em `fase-1-bolhas` para `main`. Sem commit direto na principal ou merge.
-6. **Teste na câmera do responsável.** O roteiro inclui `git fetch origin`, `git switch <branch>`, `npm ci`, `npm run dev`, [endereço local](http://localhost:5175/) e o que observar sem gravar a criança. Encerrar a entrega e aguardar **“Funcionou bem”** antes de iniciar a próxima fase.
+6. **Teste na câmera do responsável.** O roteiro inclui `git fetch origin`, `git switch <branch>`, `npm ci`, `npm run dev`, [endereço local](http://localhost:5175/) e o que observar sem gravar a criança. Registrar o resultado real apenas quando comunicado pelo responsável.
 
 A primeira entrega funcional termina com o PR de Bolhas aberto, verificações aprovadas, roteiro em `docs/testes/fase-1.md` e aviso ao responsável para testar. A conclusão das cinco fases depende das respectivas validações. Nenhum desses resultados é antecipado por esta especificação.
