@@ -4,7 +4,7 @@ A fase 1, Bolhas, entrou na main pelo [PR 1](https://github.com/dellanio/game-es
 
 [Especificação](superpowers/specs/2026-12-26-espelho-magico.md) · [Continuação](superpowers/specs/2026-12-26-continuacao.md) · [Plano](superpowers/plans/2026-12-26-fases-2-a-5.md) · [Teste de Bolhas](testes/fase-1.md)
 
-**Próximo.** Quatro brincadeiras especificadas, ainda sem código: [regras comuns](superpowers/specs/2026-12-26-novas-brincadeiras.md) e [prompt de construção](prompts/chatgpt-quatro-brincadeiras.md).
+**Próximo.** Quatro brincadeiras com especificação aprovada, ainda sem código (fases 8 a 11): [regras comuns](superpowers/specs/2026-12-26-novas-brincadeiras.md) e [prompt de construção](prompts/chatgpt-quatro-brincadeiras.md).
 
 O responsável autorizou avançar e publicar sem paradas. Em todas as fases, a câmera física e o conforto sensorial com o equipamento da família dependem de conferência presencial. Usamos mídia sintética para testar a captura com o rastreio original. A simulação por ponteiro não usa câmera.
 

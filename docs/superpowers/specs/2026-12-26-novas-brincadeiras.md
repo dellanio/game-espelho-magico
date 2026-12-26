@@ -1,6 +1,6 @@
 # Quatro novas brincadeiras · regras comuns
 
-**Especificação · 26/12/2026 · Aguarda aprovação do responsável**
+**Especificação · Aprovada pelo responsável em 26/12/2026**
 
 Vale para [Névoa](2026-12-26-nevoa.md), [Cesta](2026-12-26-cesta.md), [Sons no ar](2026-12-26-sons-no-ar.md) e [Minha vez, sua vez](2026-12-26-minha-vez-sua-vez.md). Complementa a [especificação geral](2026-12-26-espelho-magico.md), que continua mandando em privacidade, câmera, pausa e controles do adulto. Os motivos estão no [estudo](../../estudos/2026-12-26-jogos-de-camera-e-novas-fases.md).
 
@@ -11,7 +11,7 @@ Os números são **[proposta]**: pontos de partida para ajustar no teste com câ
 | Fase aprovada em 26/12 | Situação | Fase no repositório |
 | --- | --- | --- |
 | Bolhas | Na `main` e no ar | 1 |
-| Imitar | Na `main` e no ar. Ampliação para cinco gestos no PR 8, ainda aberto | 2 e 7 |
+| Imitar | Na `main` e no ar. A ampliação para cinco gestos, com as patinhas, já está na `main` e ainda não foi publicada | 2 e 7 |
 | Olhar junto | Na `main` e no ar | 3 |
 | Painel do adulto | Na `main` e no ar | 4 |
 | Acabamento e jardim | Na `main` e no ar | 5 e 6 |
@@ -66,7 +66,7 @@ O jardim, o espelho com a prévia e o botão **Jogar** continuam iguais. Só mud
 1. Qualquer parte da mão vale: palma, punho ou dedos, aberta ou fechada, direita ou esquerda. Usa o mesmo contato de Bolhas.
 2. **Mão já em cima.** Se a figura aparece, ou a partida retoma, debaixo de uma mão, nada acontece até a palma se mover 25% do tamanho dela, ou até a mão sair e voltar. Em Sons no ar, só vale sair e voltar.
 3. **Perder a leitura não é sair.** A mão que some em cima de uma figura e reaparece nela em até 1 s segue a regra 2, mesmo que o rastreio a trate como outra mão. Depois de 1 s sem mão ali, a figura fica livre e responde normalmente.
-4. Se a câmera ficar mais de 500 ms sem devolver leitura, as mãos deixam de valer até a próxima.
+4. Se a câmera ficar mais de 500 ms sem devolver leitura, as mãos deixam de valer até a próxima. Imitar já faz isso.
 5. Duas mãos na mesma figura, no mesmo instante, contam uma vez.
 6. Não encostar nunca tem consequência. Tudo espera o tempo que for preciso.
 
@@ -118,6 +118,7 @@ O jardim, o espelho com a prévia e o botão **Jogar** continuam iguais. Só mud
 - Mesma linguagem da lontrinha, do peixe e da estrela: adesivo com contorno marrom, borda creme, degradê suave, olhos calmos. Reaproveitar os desenhos que já existem.
 - As figuras são desenhadas em Canvas no código, como em `src/game/otter.ts`. Sem imagem baixada durante a partida.
 - As figuras ficam por cima da câmera, então a mão nunca as esconde. O rosto da criança continua visível.
+- As patinhas sobre as mãos continuam só em Imitar.
 - O contorno precisa aparecer sobre parede branca e sobre fundo escuro.
 - Cada especificação descreve as cenas da prévia. Elas são recriadas com material sintético antes do código da tela e guardadas em `docs/previas/`.
 

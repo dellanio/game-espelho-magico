@@ -1,6 +1,6 @@
 # Fase 11 · Minha vez, sua vez
 
-**Especificação · 26/12/2026 · Aguarda aprovação do responsável**
+**Especificação · Aprovada pelo responsável em 26/12/2026**
 
 Parte das [regras comuns](2026-12-26-novas-brincadeiras.md), que não se repetem aqui.
 

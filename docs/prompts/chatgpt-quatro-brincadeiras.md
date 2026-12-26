@@ -16,7 +16,7 @@ Assuma o papel de especialista em jogos digitais para crianças autistas, com ex
 
 ### 1. Como trabalhar sem perguntar
 
-- Não faça perguntas, não peça aprovação e não pare para mostrar prévia. Este prompt é a minha aprovação das especificações, mesmo que o cabeçalho de alguma ainda diga "Aguarda"; atualize os cabeçalhos no primeiro commit. Nesta entrega eu dispenso as paradas de OK do `CLAUDE.md`, inclusive o meu teste na câmera entre uma fase e outra, e autorizo a publicação no final. As outras regras dele continuam valendo.
+- Não faça perguntas, não peça aprovação e não pare para mostrar prévia. As especificações já estão aprovadas. Nesta entrega eu dispenso as paradas de OK do `CLAUDE.md`, inclusive o meu teste na câmera entre uma fase e outra, e autorizo a publicação no final. As outras regras dele continuam valendo.
 - Faltou uma informação: escolha a opção mais segura e previsível para a criança, siga em frente e registre em "Premissas" no `docs/HANDOFF.md`.
 - Uma fase por vez, na ordem 8, 9, 10, 11. Só comece a próxima quando a atual passar em tudo e o PR dela estiver aberto.
 - Se algo impedir uma fase, termine o que não depende dela e conte no relatório o que faltou e por quê. Nunca diga que passou algo que não rodou.
@@ -36,9 +36,9 @@ Assuma o papel de especialista em jogos digitais para crianças autistas, com ex
 
 ### 2. Situação de partida
 
-- **Jogo:** `D:\projetos-pessoal\game-espelho-magico`. A `main` já tem Bolhas, Imitar, Olhar junto, o painel do adulto, o jardim com o espelho na entrada e a proteção de privacidade do rastreio.
+- **Jogo:** `D:\projetos-pessoal\game-espelho-magico`. A `main` já tem Bolhas, Imitar com cinco gestos e as patinhas, Olhar junto, o painel do adulto, o jardim com o espelho na entrada e a proteção de privacidade do rastreio. A pasta local pode estar atrasada em relação a `origin/main`.
 - **Especificações:** branch `especificacao-novas-brincadeiras`, que sai da `main` e só tem documentos. Ela pode existir só neste computador.
-- **PR 8, `fase-7-patinhas`** (Imitar com cinco gestos): pode estar aberto ou já mesclado. Se já estiver na `main`, siga normalmente. Se estiver aberto, não traga o conteúdo dele; a única exceção é a regra 2 da seção 8. Nesse caso, mude o mínimo em `src/game/imitate.ts` e `src/game/otter.ts` e avise no relatório que o PR 8 terá conflito em `src/main.ts` e `src/game/scene.ts`, que o contrato comum precisa mudar.
+- **Fase 7, as patinhas em Imitar:** está na `main`, mas ainda não no ar. Ela vai junto nesta publicação, então confira Imitar com o mesmo cuidado das brincadeiras novas. As patinhas continuam só em Imitar.
 - **Branches `codex/bolhas-celular`, `codex/bolhas-publicado-20261226` e `fase-2-nevoa`:** trabalho antigo ou guardado. Não use, não apague. A especificação e o prompt da Névoa que estão em `fase-2-nevoa` foram substituídos.
 - **Site:** `D:\projetos-pessoal\jogos-dellanio`, branch `main`. O jogo publicado fica em `espelho-magico/`.
 - **Antes de mexer:** `git fetch`, e confira que a pasta do jogo está sem mudança pendente e que nenhuma outra sessão está editando. Se houver mudança que não é sua, não descarte nem faça commit dela: trabalhe em uma cópia separada com `git worktree` e use essa cópia até o fim.
