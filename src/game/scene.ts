@@ -1,7 +1,7 @@
 import type { Hand } from '../core/types';
 import { Imitate } from './imitate';
 import { Look } from './look';
-import { otter, pose, ease, treasure } from './otter';
+import { otter, pose, ease, treasure, heartOpacity } from './otter';
 import { BubbleGame } from './bubbles';
 
 /** A mão de demonstração usa as proporções da mão de teste, com o indicador no ponteiro. */
@@ -95,7 +95,16 @@ export function draw(
     const angle = Math.atan2(y - cy - 41 * scale, Math.abs(x - cx) - 49 * scale);
     const age = now - game.since;
     const t = reduced || game.phase !== 'pointing' ? 1 : ease(age / 650);
-    otter(ctx, cx, cy, dir * scale, 0.46 + (angle - 0.46) * t, game.phase === 'happy', true);
+    otter(
+      ctx,
+      cx,
+      cy,
+      dir * scale,
+      0.46 + (angle - 0.46) * t,
+      game.phase === 'happy',
+      true,
+      heartOpacity(age),
+    );
     if (game.phase !== 'pointing') {
       ctx.save();
       if (game.phase === 'visible') ctx.globalAlpha = 0.35 + 0.65 * ease(age / 320);
@@ -108,7 +117,16 @@ export function draw(
   } else if (game instanceof Imitate) {
     const scale = Math.min(innerHeight / 470, innerWidth / 330);
     const x = Math.max(85 * scale, innerWidth * 0.23);
-    otter(ctx, x, innerHeight * 0.52, scale, pose(game, now, reduced), game.phase === 'happy');
+    otter(
+      ctx,
+      x,
+      innerHeight * 0.52,
+      scale,
+      pose(game, now, reduced),
+      game.phase === 'happy',
+      false,
+      heartOpacity(now - game.since),
+    );
     ctx.canvas.dataset.cue = game.cue;
     if (pointer) drawHand(ctx, pointer);
   } else {
@@ -123,9 +141,11 @@ export function illustration(mode: string) {
   tile.width = 320;
   tile.height = 232;
   const c = tile.getContext('2d')!;
-  if (mode === 'olhar') {
-    treasure(c, true, 122, 123, 117);
-    treasure(c, false, 230, 146, 77);
+  if (mode === 'bye') {
+    otter(c, 147, 131, 0.96, -1.08, true);
+  } else if (mode === 'olhar') {
+    treasure(c, true, 111, 94, 113);
+    treasure(c, false, 235, 159, 76);
   } else if (mode === 'imitar') {
     otter(c, 141, 110, 1.16, -1.12, false);
   } else {

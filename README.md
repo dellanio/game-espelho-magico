@@ -1,32 +1,45 @@
 # Espelho Mágico
 
-Jogo de câmera para crianças autistas de 2 a 10 anos, com um adulto por perto. Na primeira brincadeira, **Bolhas**, a criança se vê num espelho e pode estourar uma bolha com a mão aberta ou fechada. Pode também observar no próprio ritmo. Não há pontos, relógio ou derrota.
+[**Jogar no navegador**](https://espelho-magico-bolhas.goldenshortbread64.chatgpt.site/) · [**Jogar sem câmera**](https://espelho-magico-bolhas.goldenshortbread64.chatgpt.site/?simulado)
 
-![Tela de entrada do Espelho Mágico](docs/previas/inicio.jpg)
+Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A criança pode participar com uma mão, observar no próprio ritmo ou parar. Não há pontos, derrota ou contagem regressiva na tela.
 
-## Jogar no computador
+![Escolha entre Bolhas, Imitar e Olhar junto](docs/previas/tres-modos.jpg)
 
-Use Node 24 e uma versão atual do Chrome ou Edge. Na pasta do projeto, execute
+## Brincadeiras
+
+- **Bolhas** — toque na bolha com qualquer parte da mão, inclusive fechada. Ela espera até o toque. Para diminuir o deslocamento, escolha **Manter no centro** nos ajustes.
+- **Imitar** — levante a mão ou acene de um lado para o outro com a lontrinha. Use os dois botões no canto inferior direito para repetir ou avançar.
+- **Olhar junto** — acompanhe a pata da lontrinha. Um peixe ou uma estrela aparece no lado indicado. O toque é opcional. O jogo não mede o olhar.
+
+## Jogar com um adulto
+
+Escolha uma ilustração e clique em **Jogar**. Autorize apenas o vídeo. Para usar o mouse ou deslizar o dedo na tela, selecione **Usar mouse ou toque** antes de iniciar. Em Imitar, mova o ponteiro para cima e depois, na próxima pose, para um lado e de volta.
+
+A engrenagem abre o [painel do adulto](docs/previas/painel.jpg). O som começa em 10% e pode ser desligado. Escolha cores, ritmo, redução de movimento e duração livre ou de 2, 5 e 10 minutos. A lua avisa quando faltam 15 segundos. O botão **+** prolonga a sessão por dois minutos. A pausa não consome tempo. **Pronto** aplica os ajustes e **Cancelar** desfaz as alterações. Recarregar a página restaura os padrões.
+
+Use a pausa ou Esc para interromper. A câmera também desliga ao ocultar a aba, abrir os ajustes durante a partida ou encerrar. Para retomar, escolha **Continuar**. Para iniciar outra brincadeira com as mesmas preferências, use **Trocar de brincadeira** na pausa.
+
+## Instalação local
+
+Use Node 24 e Chrome ou Edge atual. Na pasta do projeto, execute
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Abra [o jogo local](http://localhost:5175/). O comando prepara o modelo original da mão na primeira vez, compila o jogo e serve os arquivos locais. Para ver uma alteração no código, interrompa o comando com Ctrl+C e execute-o novamente.
-
-- **Com câmera** — ajuste o volume do equipamento, escolha **Jogar** e permita somente o vídeo. O primeiro carregamento pode levar alguns instantes.
-- **Sem câmera** — abra a [simulação](http://localhost:5175/?simulado) ou marque **Testar sem câmera** em **Ajustes** antes de jogar. Mova o mouse ou toque na tela.
-- **Ajustes** — escolha silêncio, volume, movimento reduzido ou posição central fixa. O som começa em 10% do controle do jogo. As preferências valem enquanto a página estiver aberta.
-- **Pausa e fim** — use os controles no canto superior esquerdo. Esc também pausa. A câmera é desligada ao pausar, ocultar a aba, abrir os ajustes em jogo ou encerrar. Para voltar, o adulto escolhe **Continuar**.
+Abra [o jogo local](http://localhost:5175/) ou [a simulação](http://localhost:5175/?simulado). O comando prepara o modelo original da mão, compila e serve os arquivos locais. Após alterações, interrompa com Ctrl+C e rode o comando novamente.
 
 ## Privacidade e recursos
 
-A imagem fica no navegador. O jogo não pede microfone, não grava vídeo e não envia dados de uso. O rastreio usa o Hand Landmarker do MediaPipe em um Web Worker. A instalação obtém dependências e o [modelo original](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task). O servidor entrega esses recursos antes da brincadeira. Não há acesso à rede durante a partida.
+O vídeo é processado no navegador. Não há gravação, microfone, conta nem envio de imagens. O jogo usa o Hand Landmarker do MediaPipe em um Web Worker. A instalação obtém o [modelo original](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task). Na abertura ou retomada o navegador carrega os arquivos da própria origem. A partida em andamento não depende da rede.
 
-A arte da lagoa foi criada para o jogo. O som curto é gerado no próprio navegador com Web Audio. As fontes Fredoka e Nunito são distribuídas sob SIL OFL 1.1. O pacote de produção inclui as licenças das fontes e os avisos do MediaPipe em `mediapipe/licencas/`.
+**Atualização de privacidade.** Na versão inicial de Bolhas, a dependência de visão tentava enviar métricas periódicas. Recarregue a página para receber a versão corrigida. A compilação remove o coletor do MediaPipe Tasks Vision 1.5.0 e falha se não puder confirmar essa transformação. O rastreio também restringe as leituras por fetch à preparação dos arquivos locais. Ao atualizar a dependência, revise o código de privacidade e repita o teste longo.
 
-## Verificar
+A lagoa e os personagens são originais. Os efeitos são gerados localmente com Web Audio. As fontes Fredoka e Nunito usam SIL OFL 1.1. Licenças e avisos de modificação acompanham o pacote em `mediapipe/licencas/`.
+
+## Verificações
 
 ```sh
 npm test
@@ -34,8 +47,6 @@ npm run typecheck
 npm run test:e2e
 ```
 
-A suíte Playwright usa Chromium. Se não houver um navegador instalado para o Playwright, rode `npx playwright install chromium` uma vez. Também é possível definir `CHROMIUM_PATH` com o caminho do executável.
+O Playwright usa Chromium. Se necessário, execute `npx playwright install chromium` ou defina `CHROMIUM_PATH` com o caminho do executável. A suíte inclui uma partida de 65 segundos com vídeo sintético para detectar comunicação tardia.
 
-- [Roteiro de teste com câmera](docs/testes/fase-1.md)
-- [Estado da entrega](docs/HANDOFF.md)
-- [Especificação](docs/superpowers/specs/2026-12-26-espelho-magico.md) e [plano de Bolhas](docs/superpowers/plans/2026-12-26-fase-1-bolhas.md)
+[Roteiros de teste](docs/testes/) · [Estado da entrega](docs/HANDOFF.md) · [Especificação](docs/superpowers/specs/2026-12-26-espelho-magico.md) · [Plano das fases 2 a 5](docs/superpowers/plans/2026-12-26-fases-2-a-5.md)

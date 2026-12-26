@@ -25,3 +25,17 @@ A lontrinha aponta para um peixe à esquerda e uma estrela à direita. Não há 
 Duração livre ou de 2, 5 e 10 minutos com pausa, aviso de lua e extensão de dois minutos. As paletas afetam os desenhos, preservando o vídeo. A revisão levou à fixação das ações do painel e à transferência do aviso de falha de som para fora da brincadeira.
 
 O teste prolongado revelou envio periódico de métricas pela biblioteca de visão da primeira versão. O build agora remove o coletor e verifica a transformação. O worker aceita somente arquivos locais da preparação. O modelo original permanece inalterado. Repetindo Olhar junto por dois minutos com vídeo sintético, houve zero requisições durante a partida, aviso em 105 s e faixa de vídeo encerrada em 120 s. Passaram 36 testes unitários, 23 de navegador, tipos e build.
+
+## 5 · Acabamento
+
+`fase-5-acabamento` · [Roteiro](testes/fase-5.md)
+
+[Tela inicial](previas/tres-modos.jpg) · [Imitar](previas/imitar.jpg) · [Olhar junto](previas/olhar.jpg) · [Ajustes](previas/painel.jpg)
+
+A tela inicial oferece câmera ou ponteiro. A pausa permite trocar de modo e a despedida aguarda o adulto. O coração aparece e desaparece suavemente. A revisão não encontrou bloqueios nas capturas finais. Foram conferidos os dois fundos de contraste e as proporções de celular, tablet e computador, incluindo 568 × 320, 768 × 1024, 1280 × 720 e 1920 × 1080. As quatro combinações de som e movimento funcionaram nos três modos.
+
+**Publicação.** Versão 2 no [mesmo link público](https://espelho-magico-bolhas.goldenshortbread64.chatgpt.site/). A página, o acesso com `?simulado` e todos os arquivos públicos corresponderam ao pacote testado. Quem estiver com uma aba antiga deve recarregá-la antes de ativar a câmera.
+
+**Verificação.** 38 testes unitários e 33 de navegador passaram, além da verificação de tipos e da compilação. O caso prolongado percorreu 65 segundos de Imitar com vídeo sintético e nenhuma requisição. Repetimos os nove testes de acabamento depois de centralizar a legenda na janela estreita. O teste físico e a auditoria visual local permanecem pendentes.
+
+As revisões de código são cumulativas. A última branch reúne toda a versão publicada. Para conferir a correção de privacidade use a fase 4 ou posterior.

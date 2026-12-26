@@ -44,6 +44,10 @@ export const ease = (t: number) => {
   return x * x * (3 - 2 * x);
 };
 
+export function heartOpacity(age: number) {
+  return ease(age / 280) * (1 - ease((age - 1850) / 440));
+}
+
 export function pose(g: Imitate, now: number, reduced: boolean) {
   if (g.phase === 'happy') return -1.12;
   const t = Math.max(0, now - g.since);
@@ -61,6 +65,7 @@ export function otter(
   angle: number,
   happy: boolean,
   pointing = false,
+  heart = 1,
 ) {
   c.save();
   c.translate(x, y);
@@ -142,6 +147,7 @@ export function otter(
   if (happy) {
     c.save();
     c.translate(x, y);
+    c.globalAlpha *= heart;
     c.scale(Math.abs(scale), Math.abs(scale));
     paint(c, 'M-9 -86C-65 -125 -22 -150 0 -127C23 -150 61 -121 8 -86Q0 -80 -9 -86Z', '#f4757e', 5, '#fff');
     oval(c, -17, -124, 5, 3, '#ffd4c7');
