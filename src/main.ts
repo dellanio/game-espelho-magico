@@ -47,6 +47,9 @@ let game: BubbleGame | Imitate | Look;
 let session = new Session();
 let alarm = 0;
 const time = () => session.motion(performance.now());
+const farewell = element<HTMLImageElement>('#farewell');
+farewell.src = illustration('bye');
+const quickDemo = element('#quick-demo');
 const choices = document.querySelectorAll<HTMLInputElement>('[name="game"]');
 for (const choice of choices) choice.nextElementSibling!.setAttribute('src', illustration(choice.value));
 let hands: Hand[] = [];
@@ -73,6 +76,7 @@ function show(next: State, problem?: CameraProblem) {
   element('.scene').hidden = !playing;
   pause.hidden = element('#stop').hidden = !playing;
   element('#guide').hidden = !playing || game instanceof BubbleGame;
+  farewell.hidden = state !== 'ended';
   element('#change').hidden = state !== 'paused';
   element('#mode').hidden = !playing || !simulation.checked;
   video.hidden = simulation.checked;
@@ -268,10 +272,15 @@ mute.onclick = () => {
 
 function mode() {
   document.body.classList.toggle('simulated', simulation.checked);
+  quickDemo.textContent = simulation.checked ? 'Usar câmera' : 'Usar mouse ou toque';
   element('#privacy').textContent = simulation.checked
     ? 'Sem câmera. Use o mouse ou o toque.'
     : 'A imagem fica só neste dispositivo.';
 }
+quickDemo.onclick = () => {
+  simulation.checked = !simulation.checked;
+  mode();
+};
 simulation.checked = new URLSearchParams(location.search).has('simulado');
 mode();
 

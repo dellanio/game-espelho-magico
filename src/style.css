@@ -401,6 +401,7 @@ h1 {
   margin-bottom: clamp(28px, 4.5dvh, 60px);
 }
 .choices label {
+  text-align: center;
   position: relative;
   display: grid;
   justify-items: center;
@@ -618,4 +619,123 @@ input[type='range'] {
 }
 #hint {
   margin: 4px 0 12px;
+}
+
+/* O adulto escolhe o dispositivo antes de dar início à cena. */
+.input-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.privacy {
+  margin-top: clamp(18px, 3.5dvh, 46px);
+}
+#quick-demo {
+  color: var(--ink);
+  background: #fffff7ef;
+  box-shadow: 0 2px #70bdb3;
+  font-weight: 850;
+  min-height: 44px;
+  padding: 6px 22px;
+  margin-top: 8px;
+}
+.choices label {
+  transition: transform 180ms ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body:not(.reduced) .choices label:hover {
+    transform: translateY(-3px);
+  }
+}
+#farewell {
+  width: min(200px, 27dvh);
+  height: auto;
+  aspect-ratio: 320/232;
+  filter: var(--art, none);
+  margin-bottom: 12px;
+}
+.exits {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  margin-top: 16px;
+}
+.exits #change,
+.exits #finish {
+  margin: 0;
+}
+#change {
+  color: #00665f;
+}
+#try-demo:not([hidden]) + .exits {
+  margin-top: 6px;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .privacy {
+    margin: 0;
+  }
+  .input-choice {
+    gap: 4px;
+  }
+  #quick-demo {
+    margin: 0;
+  }
+  .exits {
+    flex-direction: row;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .exits .flat {
+    font-size: 19px;
+  }
+  #home {
+    padding-top: 46px;
+    gap: 8px;
+  }
+  #farewell {
+    width: min(130px, 24dvh);
+    margin-bottom: 0;
+  }
+  .panel {
+    width: min(92vw, 440px);
+  }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  #home {
+    grid-template-columns: 38% 60%;
+    padding-top: 54px;
+  }
+  #start {
+    min-width: 7em;
+    font-size: 24px;
+  }
+  .choices label {
+    width: 16vw;
+    line-height: 1.05;
+  }
+}
+@media (max-width: 360px) {
+  .choices {
+    gap: 6px;
+  }
+  .choices label {
+    width: 29vw;
+  }
+  .privacy {
+    margin-top: 17px;
+  }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  main {
+    padding-bottom: 16px;
+  }
+  h1 {
+    font-size: min(13vw, 10dvh);
+  }
+  .choices {
+    margin-bottom: 22px;
+  }
+  .primary {
+    min-height: 56px;
+  }
 }
