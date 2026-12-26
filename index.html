@@ -3,14 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#d7f8ea" />
+    <meta name="theme-color" content="#fff5dc" />
     <link rel="icon" href="/src/bolha.svg?inline" />
-    <link rel="preload" as="image" href="/arte/laguna.webp" />
-    <link rel="preload" as="image" href="/arte/laguna-vertical.webp" />
     <title>Espelho Mágico</title>
   </head>
   <body data-state="home">
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="pause-symbol" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></symbol>
       <symbol id="play" viewBox="0 0 24 24">
         <path
           fill="currentColor"
@@ -46,6 +45,13 @@
       </symbol>
     </svg>
 
+    <!-- As duas orientações são carregadas antes da partida, inclusive para uso sem rede. -->
+    <div class="scenery" aria-hidden="true">
+      <img class="garden wide" src="/arte/jardim.webp" alt="" />
+      <img class="garden tall" src="/arte/jardim-vertical.webp" alt="" />
+      <img class="lagoon wide" src="/arte/laguna.webp" alt="" />
+      <img class="lagoon tall" src="/arte/laguna-vertical.webp" alt="" />
+    </div>
     <main>
       <section id="home" aria-labelledby="title">
         <h1 id="title" aria-label="Espelho Mágico">
@@ -54,6 +60,15 @@
           <svg class="spark right" aria-hidden="true"><use href="#star" /></svg>
           <svg class="spark small" aria-hidden="true"><use href="#star" /></svg>
         </h1>
+        <div id="mirror" role="group" aria-label="Prévia da brincadeira">
+          <img class="frame" src="/arte/espelho.webp" alt="" />
+          <svg class="glint one" aria-hidden="true"><use href="#star" /></svg>
+          <svg class="glint two" aria-hidden="true"><use href="#star" /></svg>
+          <svg class="glint three" aria-hidden="true"><use href="#star" /></svg>
+          <button id="preview-toggle" class="round" aria-label="Pausar prévia">
+            <svg aria-hidden="true"><use href="#pause-symbol" /></svg>
+          </button>
+        </div>
         <div class="choices" role="radiogroup" aria-label="Escolha uma brincadeira">
           <label><input type="radio" name="game" value="bolhas" checked /><img alt="" />Bolhas</label>
           <label><input type="radio" name="game" value="imitar" /><img alt="" />Imitar</label>

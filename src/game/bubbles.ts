@@ -14,7 +14,9 @@ function nearSegment(c: Vec2, a: Vec2, b: Vec2, limit: number): boolean {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const lengthSquared = dx * dx + dy * dy;
-  const t = lengthSquared ? Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / lengthSquared)) : 0;
+  const t = lengthSquared
+    ? Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / lengthSquared))
+    : 0;
   return Math.hypot(c.x - a.x - t * dx, c.y - a.y - t * dy) <= limit;
 }
 
@@ -83,8 +85,8 @@ export class BubbleGame {
     this.covered = false;
   }
 
-  progress(now: number): number {
-    return this.phase === 'ready' ? 0 : Math.min(1, (now - this.burstAt) / POP_MS);
+  burstAge(now: number) {
+    return this.phase === 'ready' ? undefined : now - this.burstAt;
   }
 
   /** true apenas no quadro em que a bolha foi tocada. */
