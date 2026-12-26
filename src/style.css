@@ -179,8 +179,7 @@ h1 span + span {
   height: var(--size);
   font-size: clamp(18px, 2.6vmin, 23px);
 }
-#mode,
-#audio-warning {
+#mode {
   font-weight: 800;
   font-size: 18px;
   border-radius: 32px;
@@ -188,11 +187,8 @@ h1 span + span {
   background: var(--paper);
 }
 #audio-warning {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
+  margin-top: 10px;
+  font-size: 18px;
 }
 .scene,
 video,
@@ -498,4 +494,128 @@ h1 {
   .panel {
     margin-top: 56px;
   }
+}
+
+/* As paletas alteram apenas os desenhos, sem filtrar a imagem da câmera. */
+body[data-palette='mist'] {
+  --art: saturate(0.38) contrast(0.93);
+}
+body[data-palette='lilac'] {
+  --art: hue-rotate(74deg) saturate(0.76);
+}
+body:is([data-palette='mist'], [data-palette='lilac']) {
+  position: relative;
+  isolation: isolate;
+  background-image: none;
+}
+body:is([data-palette='mist'], [data-palette='lilac'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/arte/laguna.webp') center / 100% 100% no-repeat;
+  filter: var(--art);
+}
+@media (max-aspect-ratio: 6/5) {
+  body:is([data-palette='mist'], [data-palette='lilac'])::before {
+    background-image: url('/arte/laguna-vertical.webp');
+  }
+}
+canvas,
+.choices img {
+  filter: var(--art, none);
+}
+.reduced button {
+  transition: none;
+  transform: none !important;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#goodbye {
+  position: fixed;
+  bottom: var(--offset);
+  left: var(--offset);
+  border-radius: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  background: var(--paper);
+  box-shadow: 0 3px #217e893d;
+}
+#goodbye span svg {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+#extend {
+  background: #006c67;
+  color: white;
+}
+.simulated:has(#goodbye:not([hidden])) #mode {
+  bottom: calc(var(--offset) + 70px);
+}
+dialog {
+  padding: clamp(18px, 4vmin, 32px);
+  width: min(94vw, 510px);
+  scrollbar-color: #689995 transparent;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  scroll-padding-block: 10px 90px;
+}
+dialog .row:first-child {
+  margin-bottom: 14px;
+}
+dialog .option {
+  min-height: 55px;
+}
+select {
+  padding: 4px 12px;
+  width: 164px;
+  max-width: 59%;
+  min-height: 44px;
+  font: inherit;
+  color: var(--ink);
+  border-radius: 16px;
+  border: 2px solid #8fcac5;
+  background: #f2fcf8;
+  cursor: pointer;
+}
+select:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+input[type='range'] {
+  margin-bottom: 0;
+}
+.reset {
+  color: #00645e;
+  text-decoration: underline;
+  display: block;
+  margin: auto;
+}
+.actions {
+  position: sticky;
+  bottom: calc(-1 * clamp(18px, 4vmin, 32px) + 8px);
+  background: var(--paper);
+  box-shadow: 0 12px var(--paper);
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 10px;
+  padding: 10px 0 4px;
+}
+.actions button:first-child {
+  background: #e1f6ef;
+}
+.actions .done {
+  margin: 0;
+}
+#hint {
+  margin: 4px 0 12px;
 }

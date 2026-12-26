@@ -39,3 +39,8 @@ for (const [source, name] of [
 ]) {
   await copyFile(path.join(root, 'node_modules', source), path.join(licenses, name));
 }
+
+await writeFile(
+  path.join(licenses, 'alteracao-mediapipe.txt'),
+  'Espelho Mágico — a distribuição JavaScript do MediaPipe Tasks Vision 1.5.0 foi modificada para remover a coleta e o envio de métricas. O modelo da mão e o WebAssembly permanecem originais.\n',
+);

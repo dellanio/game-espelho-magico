@@ -17,3 +17,11 @@ Seleção ilustrada, gestos relativos à palma e controle de demonstração. A r
 `fase-3-olhar-junto` · [Roteiro](testes/fase-3.md)
 
 A lontrinha aponta para um peixe à esquerda e uma estrela à direita. Não há rastreio ocular. A revisão conferiu a posição nas capturas de 960 × 600 e 375 × 667. Passaram 32 testes unitários, 19 de navegador, tipos e build.
+
+## 4 · Painel do adulto
+
+`fase-4-painel` · [Roteiro](testes/fase-4.md)
+
+Duração livre ou de 2, 5 e 10 minutos com pausa, aviso de lua e extensão de dois minutos. As paletas afetam os desenhos, preservando o vídeo. A revisão levou à fixação das ações do painel e à transferência do aviso de falha de som para fora da brincadeira.
+
+O teste prolongado revelou envio periódico de métricas pela biblioteca de visão da primeira versão. O build agora remove o coletor e verifica a transformação. O worker aceita somente arquivos locais da preparação. O modelo original permanece inalterado. Repetindo Olhar junto por dois minutos com vídeo sintético, houve zero requisições durante a partida, aviso em 105 s e faixa de vídeo encerrada em 120 s. Passaram 36 testes unitários, 23 de navegador, tipos e build.
