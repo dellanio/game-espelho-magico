@@ -7,7 +7,7 @@
     <link rel="icon" href="/src/bolha.svg?inline" />
     <link rel="preload" as="image" href="/arte/laguna.webp" />
     <link rel="preload" as="image" href="/arte/laguna-vertical.webp" />
-    <title>Espelho Mágico · Bolhas</title>
+    <title>Espelho Mágico</title>
   </head>
   <body data-state="home">
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -54,6 +54,10 @@
           <svg class="spark right" aria-hidden="true"><use href="#star" /></svg>
           <svg class="spark small" aria-hidden="true"><use href="#star" /></svg>
         </h1>
+        <div class="choices" role="radiogroup" aria-label="Escolha uma brincadeira">
+          <label><input type="radio" name="game" value="bolhas" checked /><img alt="" />Bolhas</label>
+          <label><input type="radio" name="game" value="imitar" /><img alt="" />Imitar</label>
+        </div>
         <button class="primary" id="start">
           <svg aria-hidden="true"><use href="#play" /></svg>Jogar
         </button>
@@ -75,6 +79,7 @@
           <svg aria-hidden="true"><use href="#play" /></svg><span></span>
         </button>
         <button class="flat" id="try-demo" hidden>Testar sem câmera</button>
+        <button class="flat" id="change" hidden>Trocar de brincadeira</button>
         <button class="flat" id="finish">Encerrar</button>
       </section>
     </main>
@@ -95,6 +100,17 @@
       </button>
     </div>
 
+    <div id="guide" role="group" aria-label="Demonstração" hidden>
+      <button class="round" id="repeat" aria-label="Repetir" title="Repetir">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6" /></svg>
+      </button>
+      <button class="round" id="advance" aria-label="Avançar" title="Avançar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5l10 7-10 7Z" fill="currentColor" />
+          <path d="M19 5v14" stroke-width="3" />
+        </svg>
+      </button>
+    </div>
     <dialog aria-labelledby="adjust-title">
       <form method="dialog">
         <div class="row">
