@@ -8,7 +8,7 @@
   },
   "scripts": {
     "ativos": "node scripts/preparar-ativos.mjs",
-    "dev": "npm run ativos && vite",
+    "dev": "npm run build && vite preview --strictPort --port 5175 --bypass-lock",
     "build": "npm run ativos && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
