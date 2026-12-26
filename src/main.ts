@@ -310,7 +310,7 @@ function begin() {
     return;
   }
   try {
-    const current = new HandTracker(video, delegate);
+    const current = new HandTracker(video, delegate, !!round.game.crowded);
     tracker = current;
     timeout = window.setTimeout(trackingError, 30000);
     current.onReady = () => {
@@ -329,6 +329,7 @@ function begin() {
       timeout = window.setTimeout(trackingError, 6000);
       const size = { width: video.videoWidth, height: video.videoHeight };
       lastHandsAt = performance.now();
+      round.game.crowded?.(!!result.crowded);
       hands = smoother.update(result.hands, result.time, size, dimensions()).hands;
       if (round.palm || round.measured) playStep(time());
       pacer.handResult(performance.now(), current.latency);

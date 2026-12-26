@@ -101,3 +101,23 @@ test('dez janelas, círculo inteiro disponível, sem disputa com o barco ou bot�
       expect(g.phase).toBe('placing');
     }
 });
+test('perda breve ao acabar a chegada não monta sozinha, nem três mãos', () => {
+  const g = new Turns(view, false);
+  g.step(790, [hand(g.target)]);
+  g.step(800, []);
+  g.step(850, [hand(g.target, 2)]);
+  expect(g.phase).toBe('ready');
+  g.step(900, [hand(g.target, 1), hand(g.target, 2), hand(g.target, 3)]);
+  expect(g.phase).toBe('ready');
+  g.crowded(true);
+  g.step(1000, []);
+  g.crowded(false);
+  g.step(1050, [hand(g.target)]);
+  expect(g.phase).toBe('ready');
+});
+test('janela quadrada ainda separa o barco das duas peças', () => {
+  const g = new Turns(screen(720, 720), true);
+  expect(Math.hypot(g.target.x - g.boat.x, g.target.y - g.boat.y)).toBeGreaterThanOrEqual(
+    (g.target.w + g.boat.w) / 2 + 16,
+  );
+});

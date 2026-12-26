@@ -1,3 +1,5 @@
+import { Turns } from './turns';
+import { drawTurns } from './boat-art';
 import { Chimes } from './chimes';
 import { drawChimes } from './chimes-art';
 import { Basket } from './basket';
@@ -17,6 +19,7 @@ export interface Game {
   cue?: string;
   readonly finished?: boolean;
   step(now: number, hands: Hand[]): boolean | Tone;
+  crowded?(value: boolean): void;
   pause?(now: number): void;
   cancelNotes?(): void;
   resetView(size: View, centered: boolean, now: number): void;
@@ -52,6 +55,13 @@ export type Round = ReturnType<typeof bind>;
 
 export function startRound(mode: string, size: View, centered: boolean): Round {
   switch (mode) {
+    case 'vez':
+      return bind(
+        new Turns(size, centered),
+        'Minha vez, sua vez. Encoste na peça iluminada para montar o barco.',
+        drawTurns,
+        true,
+      );
     case 'sons':
       return bind(
         new Chimes(size, centered),

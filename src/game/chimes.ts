@@ -53,7 +53,10 @@ export class Pad {
     const { x, y, w } = this.box;
     const inside = (h: Hand) =>
       touches(h, { x, y, radius: w / (2 * halo) + (this.contacts.has(h.id) ? 0.15 * h.size : 0) });
-    if (arriving) this.gate.reset();
+    if (arriving) {
+      this.gate.observe(t, hands, inside);
+      return false;
+    }
     const active = this.gate.allow(t, hands, inside, true);
     const current = hands.filter(inside);
     this.newIds = active.filter((h) => !this.present || !this.contacts.has(h.id)).map((h) => h.id);

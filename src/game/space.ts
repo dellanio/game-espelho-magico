@@ -64,6 +64,12 @@ export class Gate {
     this.first = covered;
     this.contacts.clear();
   }
+  // Observar também durante a chegada evita confundir uma falha de um quadro com uma nova mão.
+  observe(t: number, hands: Hand[], inside: (h: Hand) => boolean) {
+    this.first = true;
+    this.allow(t, hands, inside);
+    this.first = true;
+  }
   lose(id: number, last: number) {
     this.contacts.set(id, { last, lost: true });
   }

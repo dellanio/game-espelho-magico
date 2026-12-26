@@ -9,6 +9,11 @@ export class Turns {
   since = 0;
   finished = false;
   replay = false;
+  private blocked = false;
+  crowded(value: boolean) {
+    this.blocked = value;
+    if (value) this.gate.reset();
+  }
   private silent = false;
   private gate = new Gate();
   private left!: Box;
@@ -27,7 +32,7 @@ export class Turns {
     this.resetView(v, center, 0);
   }
   resetView(v: View, center: boolean, t: number) {
-    const wide = v.width >= v.height;
+    const wide = v.width >= v.height && (!center || 0.2 * v.width >= 0.245 * v.height + 16);
     this.left = fit(v, center ? 0.3 : 0.18, wide ? 0.6 : 0.42, 0.22, 0.22, true);
     this.right = reflect(v, this.left);
     this.boat = fit(v, 0.5, wide ? 0.62 : 0.7, 0.36);
@@ -67,11 +72,15 @@ export class Turns {
   step(t: number, hands: Hand[]): false | 'vez' {
     const age = t - this.since;
     if (this.phase === 'arriving' && age >= 800) this.phase = 'ready';
+    if ((this.phase === 'ready' || this.phase === 'arriving') && (this.blocked || hands.length > 2)) {
+      this.gate.reset();
+      return false;
+    }
+    if (this.phase === 'arriving') {
+      const { x, y, w } = this.target;
+      this.gate.observe(t, hands, (h) => touches(h, { x, y, radius: w / 2 }));
+    }
     if (this.phase === 'ready') {
-      if (hands.length > 2) {
-        this.gate.reset();
-        return false;
-      }
       const { x, y, w } = this.target;
       if (this.gate.allow(t, hands, (h) => touches(h, { x, y, radius: w / 2 })).length) this.place(t, false);
     } else if (this.phase === 'placing') {

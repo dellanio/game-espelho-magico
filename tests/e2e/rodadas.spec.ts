@@ -1,3 +1,4 @@
+import { Turns } from '../../src/game/turns';
 import { Chimes } from '../../src/game/chimes';
 import { Basket } from '../../src/game/basket';
 import { test, expect } from '@playwright/test';
@@ -63,6 +64,8 @@ test('folgas reais com a lua e o rótulo de simulação, teclado, alvos e contra
     });
     const v = { width, height, blocked };
     for (const center of [true, false]) {
+      const turns = new Turns(v, center);
+      for (const b of [turns.target, turns.other, turns.boat]) expect(free(v, b)).toBe(true);
       const chimes = new Chimes(
         { ...v, blocked: blocked.filter((r) => r.left < width / 2 || r.top < height / 2) },
         center,
@@ -100,4 +103,23 @@ test('folgas reais com a lua e o rótulo de simulação, teclado, alvos e contra
     ['4f2d35', 'ffbb44'],
   ])
     expect((luminance(bg) + 0.05) / (luminance(ink) + 0.05)).toBeGreaterThanOrEqual(4.5);
+});
+
+test('sete cartões com orientação para a dupla na entrada ou na pausa', async ({ page }) => {
+  await page.goto('/?simulado');
+  await expect(page.getByRole('radio')).toHaveCount(7, { timeout: 1200 });
+  for (const [width, height] of windows) {
+    await page.setViewportSize({ width, height });
+    await page.getByRole('radio', { name: 'Minha vez, sua vez' }).check();
+    const help = page.getByText('Uma mão de cada pessoa, uma de cada lado.', { exact: true });
+    await expect(page.locator('#privacy')).toBeVisible();
+    await expect(page.locator('#quick-demo')).toBeInViewport({ ratio: 1, timeout: 1300 });
+    const wide = Math.min(width, height) >= 720;
+    if (wide) await expect(help.filter({ visible: true })).toBeInViewport({ ratio: 1 });
+    await page.locator('#start').click();
+    await page.locator('#pause').click();
+    if (!wide) await expect(help.filter({ visible: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#finish')).toBeInViewport({ ratio: 1, timeout: 1200 });
+    await page.locator('#change').click();
+  }
 });

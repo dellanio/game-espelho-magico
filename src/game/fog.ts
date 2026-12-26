@@ -148,7 +148,7 @@ export class Fog {
       this.phase = 'ready';
       this.since = t;
     }
-    if (this.phase === 'ready') {
+    if (this.phase === 'ready' || this.phase === 'arriving') {
       const { x, y, w, h } = this.cloud;
       const inside = (hand: Hand) =>
         hand.points.some(
@@ -157,6 +157,10 @@ export class Fog {
               ((p.y - y) / (h / 2 + brush(hand.size, this.m) + hand.size * 0.095)) ** 2 <=
             1,
         );
+      if (this.phase === 'arriving') {
+        this.gate.observe(t, hands, inside);
+        return false;
+      }
       const active = this.gate.allow(t, hands, inside);
       // Conservar a amostra anterior fora do alvo também, para travessias rápidas.
       const next = new Map<number, Hand>();
