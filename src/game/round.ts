@@ -1,3 +1,5 @@
+import { Chimes } from './chimes';
+import { drawChimes } from './chimes-art';
 import { Basket } from './basket';
 import { drawBasket } from './basket-art';
 import { Fog } from './fog';
@@ -16,6 +18,7 @@ export interface Game {
   readonly finished?: boolean;
   step(now: number, hands: Hand[]): boolean | Tone;
   pause?(now: number): void;
+  cancelNotes?(): void;
   resetView(size: View, centered: boolean, now: number): void;
   releasePointer?(): void;
   repeat?(now: number): void;
@@ -49,6 +52,13 @@ export type Round = ReturnType<typeof bind>;
 
 export function startRound(mode: string, size: View, centered: boolean): Round {
   switch (mode) {
+    case 'sons':
+      return bind(
+        new Chimes(size, centered),
+        'Sons no ar. Toque no caracol, na concha ou na flor.',
+        drawChimes,
+        true,
+      );
     case 'cesta':
       return bind(
         new Basket(size, centered),

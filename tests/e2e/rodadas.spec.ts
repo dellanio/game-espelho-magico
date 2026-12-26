@@ -1,3 +1,4 @@
+import { Chimes } from '../../src/game/chimes';
 import { Basket } from '../../src/game/basket';
 import { test, expect } from '@playwright/test';
 import { windows } from '../unit/windows';
@@ -62,6 +63,11 @@ test('folgas reais com a lua e o rótulo de simulação, teclado, alvos e contra
     });
     const v = { width, height, blocked };
     for (const center of [true, false]) {
+      const chimes = new Chimes(
+        { ...v, blocked: blocked.filter((r) => r.left < width / 2 || r.top < height / 2) },
+        center,
+      );
+      for (const pad of chimes.pads) expect(free(v, pad.box)).toBe(true);
       const basket = new Basket(v, center);
       for (const b of [basket.origin, basket.left, basket.right, ...basket.end])
         expect(free(v, b)).toBe(true);

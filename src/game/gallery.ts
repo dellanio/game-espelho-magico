@@ -1,3 +1,4 @@
+import { chimesCard, chimesPreview } from './chimes-art';
 import { basketCard, basketPreview } from './basket-art';
 import type { Brush } from './animals';
 import { fogCard, fogPreview } from './fog-art';
@@ -8,4 +9,5 @@ export const gallery: Record<
 > = {
   nevoa: { card: fogCard, preview: fogPreview },
   cesta: { card: basketCard, preview: basketPreview },
+  sons: { card: chimesCard, preview: chimesPreview },
 };

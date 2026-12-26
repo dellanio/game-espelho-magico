@@ -112,3 +112,16 @@ test('entradas distintas em leituras próximas aguardam em ordem enquanto houver
   expect(g.step(1250, h)).toBe('concha');
   expect(g.step(1600, h)).toBe('flor');
 });
+test('segunda mão independente, toque curtíssimo visível e fila cancelada ao mudar o som', () => {
+  const g = ready(),
+    [a, b] = g.pads;
+  g.pause();
+  expect(g.step(900, [hand(a.box)])).toBe(false);
+  expect(g.step(1200, [hand(a.box), hand(a.box, 2)])).toBe('caracol');
+  g.releasePointer();
+  expect(a.level(1300)).toBeGreaterThan(0.35);
+  expect(a.level(2200)).toBe(0);
+  expect(g.step(1320, [hand(b.box)])).toBe(false);
+  g.cancelNotes();
+  expect(g.step(1800, [hand(b.box)])).toBe(false);
+});

@@ -354,6 +354,7 @@ volume.oninput = () => {
 };
 mute.onclick = () => {
   sound.toggle();
+  if (state === 'playing') round.game.cancelNotes?.();
   if (state === 'playing') sound.unlock();
   syncSound();
 };
@@ -488,7 +489,7 @@ function pointer(event: PointerEvent) {
     y: event.clientY,
     size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14),
   });
-  // A palma, em vez da ponta do indicador, acompanha o toque em Imitar e Cesta.
+  // A palma, em vez da ponta do indicador, acompanha o toque nas brincadeiras com a palma centralizada.
   if (round.palm) {
     const center = palm(hand);
     for (const point of hand.points) {

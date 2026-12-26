@@ -10,6 +10,8 @@ export class Pad {
   private contacts = new Set<number>();
   private last = -Infinity;
   private startLevel = 0;
+  private fade = -Infinity;
+  newIds: number[] = [];
   since = -Infinity;
   lit = false;
   present = false;
@@ -18,14 +20,22 @@ export class Pad {
     public box: Box,
   ) {}
   level(t: number) {
-    const amount = Math.min(1, Math.max(0, (t - this.since) / (this.lit ? 200 : 600)));
-    return this.startLevel + ((this.lit ? 1 : 0) - this.startLevel) * amount;
+    if (this.since === -Infinity) return 0;
+    // Um toque pode terminar entre dois desenhos. Completar a entrada suave mesmo assim.
+    const attack = Math.min(1, Math.max(0, (t - this.since) / 200));
+    const release = this.lit ? 1 : Math.max(0, 1 - Math.max(0, t - this.fade) / 600);
+    return (this.startLevel + (1 - this.startLevel) * attack) * release;
   }
   private light(t: number, lit: boolean) {
     if (this.lit === lit) return;
-    this.startLevel = this.level(t);
-    this.since = t;
+    if (lit) {
+      this.startLevel = this.level(t);
+      this.since = t;
+    } else this.fade = Math.max(this.since + 200, t);
     this.lit = lit;
+  }
+  holds(ids: number[]) {
+    return this.present && ids.some((id) => this.contacts.has(id));
   }
   clear(t: number, explicit = false) {
     this.gate.reset(!explicit);
@@ -46,7 +56,8 @@ export class Pad {
     if (arriving) this.gate.reset();
     const active = this.gate.allow(t, hands, inside, true);
     const current = hands.filter(inside);
-    const entered = active.length > 0 && !this.present;
+    this.newIds = active.filter((h) => !this.present || !this.contacts.has(h.id)).map((h) => h.id);
+    const entered = this.newIds.length > 0;
     const explicit = hands.some((h) => this.contacts.has(h.id) && !inside(h));
     this.present = current.length > 0;
     if (this.present) {
@@ -66,7 +77,7 @@ export class Chimes {
   readonly finished = false;
   pads: Pad[] = [];
   private next = 0;
-  private waiting: Pad[] = [];
+  private waiting: { pad: Pad; ids: number[] }[] = [];
   private now = 0;
   constructor(v: View, center: boolean) {
     this.resetView(v, center);
@@ -82,6 +93,9 @@ export class Chimes {
     for (const p of this.pads) p.clear(this.now, true);
     this.waiting = [];
   }
+  cancelNotes() {
+    this.waiting = [];
+  }
   pause() {
     this.phase = 'ready';
     this.waiting = [];
@@ -91,13 +105,13 @@ export class Chimes {
     this.now = t;
     const entered = this.pads.filter((p) => p.update(t, hands, t < 800));
     this.phase = this.pads.some((p) => p.lit) ? 'sounding' : 'ready';
-    this.waiting = this.waiting.filter((p) => p.present);
+    this.waiting = this.waiting.filter(({ pad, ids }) => pad.holds(ids));
     if (entered[0]) {
       this.cue = entered[0].name;
-      this.waiting.push(entered[0]);
+      this.waiting.push({ pad: entered[0], ids: entered[0].newIds });
     }
     if (!this.waiting.length || t < this.next) return false;
-    const note = this.waiting.shift()!.name;
+    const note = this.waiting.shift()!.pad.name;
     this.next = t + 350;
     return note;
   }

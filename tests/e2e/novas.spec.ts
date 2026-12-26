@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fakeHand } from '../../src/dev/fakeHand';
-const games = ['nevoa', 'cesta'];
+const games = ['nevoa', 'cesta', 'sons'];
 const scene = (p: Page) => p.locator('.scene canvas');
 const phase = async (p: Page, name: string) =>
   expect(scene(p)).toHaveAttribute('data-phase', name, { timeout: 1500 });
@@ -93,6 +93,10 @@ for (const mode of games)
           for (let i = 0; i < n; i++) await p.keyboard.press('ArrowDown');
         }
       }
+      if (mode === 'sons') {
+        await p.locator('#duration').focus();
+        await p.keyboard.press('ArrowDown');
+      }
       await p.locator('.done').focus();
       await p.keyboard.press('Enter');
       await expect(p.locator('body')).toHaveAttribute('data-palette', slow ? variant : 'lagoon');
@@ -134,7 +138,7 @@ for (const mode of games)
         await tick(p, 45000);
         await press(p, 'action');
         await press(p, 'sound');
-        await press(p, 'repeat');
+        if (mode !== 'sons') await press(p, 'repeat');
         await wait(850);
       }
       if (mode === 'nevoa') {
@@ -184,14 +188,42 @@ for (const mode of games)
           if (i < 5) await wait(i === 1 ? 1250 : 450);
         }
       }
-      await phase(p, 'farewell');
-      await expect(p.locator('#guide')).toBeHidden();
-      if (!camera) {
-        await press(p, 'pause');
-        await tick(p, 20000);
-        await press(p, 'action');
+      if (mode === 'sons') {
+        await expect(p.locator('#guide')).toBeHidden();
+        for (const muted of [false, true]) {
+          if (muted) await press(p, 'sound');
+          for (const [cue, x, y] of [
+            ['caracol', 256, 432],
+            ['concha', 640, 547],
+            ['flor', 1024, 432],
+          ] as const) {
+            await move(x, y);
+            await wait(520);
+            await phase(p, 'sounding');
+            await expect(scene(p)).toHaveAttribute('data-cue', cue, { timeout: 1200 });
+            await wait(1150);
+            await phase(p, 'sounding');
+            await move(642, 140);
+            await wait(720);
+            await phase(p, 'ready');
+          }
+        }
+        if (camera) {
+          for (let i = 0; i < 30 && (await p.locator('#pause').isVisible()); i++) {
+            await p.evaluate(() => window.dispatchEvent(new Event('points')));
+            await tick(p, 4350);
+          }
+        } else await tick(p, 120001);
+      } else {
+        await phase(p, 'farewell');
+        await expect(p.locator('#guide')).toBeHidden();
+        if (!camera) {
+          await press(p, 'pause');
+          await tick(p, 20000);
+          await press(p, 'action');
+        }
+        await wait(5010);
       }
-      await wait(5010);
       await expect(p.locator('body')).toHaveAttribute('data-state', 'ended', { timeout: 1500 });
       await expect(p.locator('video')).toHaveJSProperty('srcObject', null);
       if (!camera) {
