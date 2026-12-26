@@ -1,4 +1,8 @@
-import type { Hand, Size } from '../core/types';
+import { Fog } from './fog';
+import { drawFog } from './fog-art';
+import type { Tone } from './sound';
+import type { View } from './space';
+import type { Hand } from '../core/types';
 import { BubbleGame } from './bubbles';
 import { Imitate, instructions } from './imitate';
 import { Look } from './look';
@@ -8,8 +12,9 @@ export interface Game {
   phase: string;
   cue?: string;
   readonly finished?: boolean;
-  step(now: number, hands: Hand[]): boolean;
-  resetView(size: Size, centered: boolean, now: number): void;
+  step(now: number, hands: Hand[]): boolean | Tone;
+  pause?(now: number): void;
+  resetView(size: View, centered: boolean, now: number): void;
   releasePointer?(): void;
   repeat?(now: number): void;
   advance?(now: number): void;
@@ -29,6 +34,7 @@ function bind<T extends Game>(game: T, label: string, paint: (g: T, frame: Frame
     game: rules,
     label,
     palm,
+    measured: rules.finished !== undefined,
     get controls() {
       return !!rules.repeat && rules.phase !== 'farewell';
     },
@@ -39,8 +45,10 @@ function bind<T extends Game>(game: T, label: string, paint: (g: T, frame: Frame
 }
 export type Round = ReturnType<typeof bind>;
 
-export function startRound(mode: string, size: Size, centered: boolean): Round {
+export function startRound(mode: string, size: View, centered: boolean): Round {
   switch (mode) {
+    case 'nevoa':
+      return bind(new Fog(size, centered), 'Névoa. Passe a mão para descobrir o bichinho.', drawFog);
     case 'olhar':
       return bind(new Look(size), 'Olhar junto. Acompanhe a pata da lontrinha.', drawLook);
     case 'imitar':

@@ -555,3 +555,13 @@ body[data-state='ended'] .exits {
     width: min(94vw, 500px);
   }
 }
+@media (max-width: 480px) {
+  body.measured.simulated #mode,
+  body.measured.simulated:has(#goodbye:not([hidden])) #mode {
+    position: fixed;
+    top: calc(var(--offset) + var(--size) + 5px);
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}

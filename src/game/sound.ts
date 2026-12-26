@@ -84,7 +84,13 @@ export class BubbleSound {
     } else {
       const { node, gain } = this.instrument;
       node.frequency.cancelScheduledValues(now);
-      gain.gain.cancelAndHoldAtTime(now);
+      try {
+        gain.gain.cancelAndHoldAtTime(now);
+      } catch {
+        const level = gain.gain.value;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(level, now);
+      }
       t += 0.04;
       gain.gain.linearRampToValueAtTime(0, t);
     }

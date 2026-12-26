@@ -53,6 +53,11 @@ test('uma voz com entrada e saída graduais, troca de nota e corte imediato ao s
   expect(createOscillator).toHaveBeenCalledOnce();
   s.toggle();
   s.play('nevoa');
+  gain.cancelAndHoldAtTime.mockImplementationOnce(() => {
+    throw Error();
+  });
+  s.play('cesta');
+  expect(gain.cancelScheduledValues).toHaveBeenCalled();
   s.close();
   expect(createOscillator.mock.results[1].value.disconnect).toHaveBeenCalledOnce();
   for (const [level] of gain.linearRampToValueAtTime.mock.calls) expect(level).toBeLessThanOrEqual(0.012);

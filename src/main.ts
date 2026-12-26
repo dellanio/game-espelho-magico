@@ -1,3 +1,4 @@
+import { fresh, type View } from './game/space';
 import './style.css';
 import './home.css';
 import { Camera, chooseCamera, type CameraProblem } from './camera/camera';
@@ -166,16 +167,39 @@ function layout() {
   smoother.reset();
 }
 
+function measure(): View {
+  const hidden = goodbye.hidden;
+  goodbye.style.visibility = 'hidden';
+  goodbye.hidden = false;
+  const blocked = Array.from(
+    document.querySelectorAll<HTMLElement>('#pause,#stop,#sound,#settings,#guide,#mode,#goodbye'),
+  )
+    .filter((e) => !e.hidden)
+    .map((e) => e.getBoundingClientRect());
+  goodbye.hidden = hidden;
+  goodbye.style.removeProperty('visibility');
+  return { ...dimensions(), blocked };
+}
+function playStep(t: number) {
+  const result = round.game.step(t, hands);
+  if (result === true) sound.pop();
+  else if (result) sound.play(result);
+  if (round.measured) element('#guide').hidden = !round.controls;
+}
 function frame(now: number) {
   if (state !== 'playing') return;
   if (pacer.shouldDraw(now)) {
     // Não manter uma patinha congelada se a câmera parar de devolver quadros.
-    if (round.palm && !simulation.checked && hands.length && now - lastHandsAt > 500) {
+    if ((round.palm || round.measured) && !simulation.checked && hands.length && !fresh(lastHandsAt, now)) {
       hands = [];
-      round.game.resetView(dimensions(), centered.checked, time());
+      if (round.palm) round.game.resetView(dimensions(), centered.checked, time());
     }
     const t = time();
-    if (round.game.step(t, hands)) sound.pop();
+    playStep(t);
+    if (round.game.finished) {
+      interrupt('ended');
+      return;
+    }
     draw(round, {
       ctx,
       now: t,
@@ -213,6 +237,7 @@ function playing() {
   clearTimeout(timeout);
   session.resume(performance.now(), pace.value === 'slow');
   show('playing');
+  if (round.measured) round.game.resetView(measure(), centered.checked, time());
   schedule();
   animation = requestAnimationFrame(frame);
 }
@@ -234,7 +259,10 @@ function release() {
 }
 
 function interrupt(next: 'paused' | 'ended' | 'error', problem?: CameraProblem) {
-  if (state === 'playing') session.pause(performance.now());
+  if (state === 'playing') {
+    session.pause(performance.now());
+    round.game.pause?.(time());
+  }
   release();
   show(next, problem);
 }
@@ -269,6 +297,7 @@ function begin() {
     delete canvas.dataset.cue;
     const mode = element<HTMLInputElement>('[name="game"]:checked').value;
     round = startRound(mode, dimensions(), centered.checked);
+    document.body.classList.toggle('measured', round.measured);
     canvas.setAttribute('aria-label', round.label);
   } else round.game.resetView(dimensions(), centered.checked, time());
   layout();
@@ -301,7 +330,7 @@ function begin() {
       const size = { width: video.videoWidth, height: video.videoHeight };
       lastHandsAt = performance.now();
       hands = smoother.update(result.hands, result.time, size, dimensions()).hands;
-      if (round.palm && round.game.step(time(), hands)) sound.pop();
+      if (round.palm || round.measured) playStep(time());
       pacer.handResult(performance.now(), current.latency);
     };
   } catch {
@@ -448,7 +477,7 @@ window.addEventListener('pagehide', suspend);
 window.addEventListener('resize', () => {
   if (state !== 'playing' && state !== 'loading') return;
   layout();
-  round.game.resetView(dimensions(), centered.checked, time());
+  round.game.resetView(round.measured ? measure() : dimensions(), centered.checked, time());
 });
 
 function pointer(event: PointerEvent) {
@@ -472,20 +501,20 @@ function pointer(event: PointerEvent) {
 canvas.onpointermove = (event) => {
   if (!event.isPrimary) return;
   pointer(event);
-  if (state === 'playing' && simulation.checked && round.palm && round.game.step(time(), hands)) sound.pop();
+  if (state === 'playing' && simulation.checked && (round.palm || round.measured)) playStep(time());
 };
 canvas.onpointerdown = (event) => {
   if (!event.isPrimary) return;
   if (!simulation.checked || state !== 'playing') return;
   pointer(event);
   // Um toque curto pode começar e terminar entre dois desenhos.
-  if (round.game.step(time(), hands)) sound.pop();
+  playStep(time());
 };
 canvas.onpointerleave = canvas.onpointercancel = (event) => {
   if (!event.isPrimary) return;
   if (simulation.checked) {
     hands = [];
-    if (round.palm) round.game.releasePointer?.();
+    if (round.palm || round.measured) round.game.releasePointer?.();
   }
 };
 canvas.onpointerup = (event) => {

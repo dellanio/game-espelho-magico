@@ -1,5 +1,6 @@
+import { gallery } from './gallery';
 import { previewFrame } from './magic';
-import { otter, treasure } from './otter';
+import { ease, otter, treasure } from './otter';
 import { drawPointer, soap } from './scene';
 
 type Brush = CanvasRenderingContext2D;
@@ -7,6 +8,14 @@ type Brush = CanvasRenderingContext2D;
 /** A lente tem 400 x 430 unidades, independentes da resolução do vídeo. */
 function reflection(ctx: Brush, mode: string, elapsed: number, still: boolean) {
   ctx.clearRect(0, 0, 400, 430);
+  if (gallery[mode]) {
+    ctx.save();
+    const t = (elapsed % 5600) / 5600;
+    if (!still) ctx.globalAlpha = ease(Math.min(t, 1 - t) / 0.08);
+    gallery[mode].preview(ctx, t, still);
+    ctx.restore();
+    return;
+  }
   const pose = previewFrame(elapsed, still);
   const float = pose.drift;
   if (mode === 'imitar') {

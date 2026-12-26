@@ -3,7 +3,7 @@ import type { Cue, Imitate } from './imitate';
 type Brush = CanvasRenderingContext2D;
 const ink = '#4c302f';
 const paths = new Map<string, Path2D>();
-function paint(c: Brush, svg: string, fill: string | CanvasGradient, width = 0, line = ink) {
+export function paint(c: Brush, svg: string, fill: string | CanvasGradient, width = 0, line = ink) {
   let shape = paths.get(svg);
   if (!shape) {
     shape = new Path2D(svg);
@@ -20,14 +20,14 @@ function paint(c: Brush, svg: string, fill: string | CanvasGradient, width = 0, 
   }
 }
 
-function shading(c: Brush, y: number, bottom: number, topColor: string, bottomColor: string) {
+export function shading(c: Brush, y: number, bottom: number, topColor: string, bottomColor: string) {
   const g = c.createLinearGradient(0, y, 0, bottom);
   g.addColorStop(0, topColor);
   g.addColorStop(1, bottomColor);
   return g;
 }
 
-function oval(c: Brush, x: number, y: number, rx: number, ry: number, fill: string, line = 0) {
+export function oval(c: Brush, x: number, y: number, rx: number, ry: number, fill: string, line = 0) {
   c.beginPath();
   c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   c.fillStyle = fill;

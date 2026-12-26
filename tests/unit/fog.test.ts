@@ -124,10 +124,12 @@ test('nas dez janelas cada figura cabe com e sem centralização', () => {
       for (let i = 0; i < 4; i++) {
         expect(free(v, g.cloud)).toBe(true);
         if (center) expect(g.cloud.x).toBeCloseTo(w / 2);
-        g.step(800, []);
-        g.advance(900);
-        g.advance(920);
-        g.step(1520, []);
+        const t = i * 1520;
+        expect(g.cue).toBe(animals[i]);
+        g.step(t + 800, []);
+        g.advance(t + 900);
+        g.advance(t + 920);
+        g.step(t + 1520, []);
       }
       expect(free(v, g.group)).toBe(true);
     }

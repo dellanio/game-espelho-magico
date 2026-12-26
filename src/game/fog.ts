@@ -16,7 +16,7 @@ function shape(i: number, x: number, y: number) {
   const body = [
     () => oval(11, 4, 87, 80) || oval(-72, 4, 27, 67) || oval(0, -58, 43, 40),
     () => oval(-22, -4, 77, 78) || oval(54, -6, 45, 57) || oval(6, 59, 51, 40),
-    () => oval(-14, -41, 74, 57) || oval(9, 31, 73, 66) || oval(57, -5, 36, 40),
+    () => oval(-14, -41, 74, 57) || oval(14, 33, 69, 67) || oval(57, -5, 36, 40),
     () => oval(0, 15, 87, 72) || oval(-67, -23, 32, 54) || oval(67, -23, 32, 54) || oval(0, -51, 60, 38),
   ][i]();
   const eye = [
@@ -123,6 +123,10 @@ export class Fog {
     }
     this.stamp(h);
   }
+  pause() {
+    this.previous.clear();
+    this.gate.reset();
+  }
   releasePointer() {
     this.previous.clear();
     this.gate.reset(false);
@@ -131,8 +135,10 @@ export class Fog {
     if (this.phase === 'ready' || this.phase === 'found') this.arrive(t);
   }
   advance(t: number) {
-    if (this.phase === 'ready') this.phase = 'found';
-    else if (this.phase === 'found') this.phase = 'leaving';
+    if (this.phase === 'ready') {
+      this.pause();
+      this.phase = 'found';
+    } else if (this.phase === 'found') this.phase = 'leaving';
     else return;
     this.since = t;
   }

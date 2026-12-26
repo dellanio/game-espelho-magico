@@ -36,3 +36,57 @@ test('todos os cartões e novo início em cada janela', async ({ page }) => {
     await page.locator('#action').click();
   }
 });
+
+import { free } from '../../src/game/space';
+import { Fog } from '../../src/game/fog';
+test('folgas reais com a lua e o rótulo de simulação, teclado, alvos e contraste', async ({ page }) => {
+  await page.goto('/?simulado');
+  await page.locator('input[value=nevoa]').check();
+  await page.locator('#start').click();
+  await page.keyboard.press('Tab');
+  expect(await page.locator(':focus-visible').count()).toBe(1);
+  for (const [width, height] of windows) {
+    await page.setViewportSize({ width, height });
+    const blocked = await page.evaluate(() => {
+      const moon = document.querySelector<HTMLElement>('#goodbye')!;
+      moon.hidden = false;
+      const boxes = Array.from(
+        document.querySelectorAll<HTMLElement>('#pause,#stop,#sound,#settings,#guide,#mode,#goodbye'),
+      )
+        .filter((e) => !e.hidden)
+        .map((e) => e.getBoundingClientRect().toJSON());
+      moon.hidden = true;
+      return boxes;
+    });
+    const v = { width, height, blocked };
+    for (const center of [true, false]) {
+      const fog = new Fog(v, center);
+      for (let i = 0; i < 4; i++) {
+        const t = i * 1600;
+        expect(free(v, fog.cloud), width + 'x' + height).toBe(true);
+        if (fog.trail) expect(free(v, fog.trail)).toBe(true);
+        fog.step(t + 800, []);
+        fog.advance(t + 850);
+        fog.advance(t + 900);
+        fog.step(t + 1500, []);
+      }
+      expect(free(v, fog.group)).toBe(true);
+    }
+    for (const b of blocked)
+      if (b.height > 41) expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+  }
+  const luminance = (hex: string) =>
+    hex
+      .match(/../g)!
+      .map((pair) => parseInt(pair, 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const [ink, bg] of [
+    ['472e61', 'ecdcff'],
+    ['7745a0', 'fffff7'],
+    ['13495d', 'fffff7'],
+    ['00665f', 'fffff7'],
+    ['4f2d35', 'ffbb44'],
+  ])
+    expect((luminance(bg) + 0.05) / (luminance(ink) + 0.05)).toBeGreaterThanOrEqual(4.5);
+});

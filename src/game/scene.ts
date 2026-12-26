@@ -1,3 +1,4 @@
+import { gallery } from './gallery';
 import type { Frame, Round } from './round';
 import type { Hand } from '../core/types';
 import { Imitate, instructions, pawPlacement } from './imitate';
@@ -16,7 +17,7 @@ const demoHand = () =>
       'C .89 .28 1.08 .34 1.04 .51 L .89 1.47 Q .86 1.68 .67 1.99 Q .34 2.12 .05 2Z',
   ));
 
-function drawHand(ctx: CanvasRenderingContext2D, hand: Hand) {
+export function drawHand(ctx: CanvasRenderingContext2D, hand: Hand) {
   const { x, y } = hand.points[8];
   drawPointer(ctx, x, y, hand.size);
 }
@@ -188,7 +189,8 @@ export function illustration(mode: string) {
   tile.width = 320;
   tile.height = 232;
   const c = tile.getContext('2d')!;
-  if (mode === 'bye') {
+  if (gallery[mode]) gallery[mode].card(c);
+  else if (mode === 'bye') {
     otter(c, 147, 131, 0.96, -1.08, true);
   } else if (mode === 'olhar') {
     treasure(c, true, 111, 94, 113);
