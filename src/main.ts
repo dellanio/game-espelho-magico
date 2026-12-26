@@ -1,0 +1,239 @@
+import './style.css';
+import { Camera, chooseCamera, type CameraProblem } from './camera/camera';
+import { FramePacer } from './core/pacer';
+import type { Hand } from './core/types';
+import { fakeHand } from './dev/fakeHand';
+import { BubbleGame } from './game/bubbles';
+import { draw } from './game/scene';
+import { BubbleSound } from './game/sound';
+import { HandSmoother } from './tracking/handSmoother';
+import type { Delegate } from './tracking/protocol';
+import { HandTracker } from './tracking/tracker';
+
+type State = 'home' | 'loading' | 'playing' | 'paused' | 'error' | 'ended';
+type PanelState = Exclude<State, 'home' | 'playing'>;
+
+function element<T extends HTMLElement = HTMLElement>(selector: string): T {
+  return document.querySelector<T>(selector)!;
+}
+const video = element<HTMLVideoElement>('video');
+const canvas = element<HTMLCanvasElement>('canvas');
+const ctx = canvas.getContext('2d')!;
+const dialog = element<HTMLDialogElement>('dialog');
+const settings = element('#settings');
+const centered = element<HTMLInputElement>('#center');
+const reduce = element<HTMLInputElement>('#reduce');
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const simulation = element<HTMLInputElement>('#simulate');
+const volume = element<HTMLInputElement>('#volume');
+const sound = new BubbleSound();
+const mute = element('#sound');
+const finish = element('#finish');
+const action = element('#action');
+const start = element('#start');
+const pause = element('#pause');
+const dimensions = () => ({ width: innerWidth, height: innerHeight });
+
+let state: State = 'home';
+let game: BubbleGame;
+let hands: Hand[] = [];
+let camera: Camera | undefined;
+let tracker: HandTracker | undefined;
+let delegate: Delegate = 'GPU';
+let pacer: FramePacer;
+let animation = 0;
+let timeout = 0;
+const smoother = new HandSmoother();
+
+const panels: Record<PanelState, [string, string, string]> = {
+  loading: ['Só um instante', 'Preparando o espelho…', ''],
+  paused: ['Pausa', 'A câmera está desligada.', 'Continuar'],
+  error: ['Não foi possível iniciar', 'Confira a câmera e tente novamente.', 'Tentar de novo'],
+  ended: ['Até logo!', 'A câmera está desligada.', 'Voltar ao início'],
+};
+
+function show(next: State, problem?: CameraProblem) {
+  state = next;
+  document.body.dataset.state = state;
+  const playing = state === 'playing';
+  element('#home').hidden = state !== 'home';
+  element('.scene').hidden = !playing;
+  pause.hidden = element('#stop').hidden = !playing;
+  element('#mode').hidden = !playing || !simulation.checked;
+  video.hidden = simulation.checked;
+  element('#simulate-option').hidden = state !== 'home';
+  settings.hidden = state === 'loading';
+  const panel = element('#notice');
+  if (state === 'home' || state === 'playing') {
+    panel.hidden = true;
+    (playing ? pause : start).focus({ preventScroll:true });
+    return;
+  }
+  panel.hidden = false;
+  const [title,detail,label] = panels[state];
+  element('#message').textContent = problem?.title ?? title;
+  element('#detail').textContent = problem?.help ?? detail;
+  action.hidden = !label;
+  element('#action span').textContent = label;
+  finish.hidden = state === 'ended';
+  (label ? action : finish).focus({ preventScroll:true });
+}
+
+function layout() {
+  const ratio = Math.min(window.devicePixelRatio || 1,2);
+  canvas.width = Math.round(innerWidth * ratio);
+  canvas.height = Math.round(innerHeight * ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  hands = [];
+  smoother.reset();
+}
+
+function frame(now: number) {
+  if (state !== 'playing') return;
+  if (pacer.shouldDraw(now)) {
+    if (game.step(now,hands)) sound.pop();
+    draw(ctx,game,now,systemMotion.matches || reduce.checked,simulation.checked ? hands[0] : undefined);
+  }
+  animation = requestAnimationFrame(frame);
+}
+
+function playing() {
+  clearTimeout(timeout);
+  show('playing');
+  animation = requestAnimationFrame(frame);
+}
+
+function release() {
+  cancelAnimationFrame(animation);
+  clearTimeout(timeout);
+  tracker?.stop();
+  tracker = undefined;
+  camera?.stop();
+  camera = undefined;
+  sound.close();
+  hands = [];
+  smoother.reset();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+function interrupt(next: 'paused' | 'ended' | 'error', problem?: CameraProblem) {
+  release();
+  show(next, problem);
+}
+
+function trackingError() {
+  if (tracker?.delegate === 'GPU') delegate = 'CPU';
+  interrupt('error', {
+    title: 'O espelho não abriu',
+    help: 'Confira se o modelo da mão está disponível e tente de novo com o Chrome ou Edge atualizado.',
+  });
+}
+
+async function openCamera(current: HandTracker) {
+  clearTimeout(timeout);
+  element('#detail').textContent = 'Permita o uso da câmera. A imagem fica só neste dispositivo.';
+  const devices = await navigator.mediaDevices?.enumerateDevices().catch(() => []);
+  if (tracker !== current) return;
+  const capture = new Camera(video,chooseCamera(devices ?? []));
+  camera = capture;
+  capture.onProblem = problem => {
+    if (capture !== camera) return;
+    if (problem) interrupt('error',problem);
+    else if (state === 'loading') timeout = window.setTimeout(trackingError,15000);
+  };
+  await capture.start();
+}
+
+function begin() {
+  if (state === 'home') game = new BubbleGame(dimensions(),centered.checked);
+  else game.resetView(dimensions(),centered.checked);
+  layout();
+  pacer = new FramePacer();
+  sound.unlock();
+  show('loading');
+  if (simulation.checked) {
+    playing();
+    return;
+  }
+  try {
+    const current = new HandTracker(video,delegate);
+    tracker = current;
+    timeout = window.setTimeout(trackingError,30000);
+    current.onReady = () => { void openCamera(current); };
+    current.onError = trackingError;
+    current.onResult = result => {
+      if (!video.videoWidth || !video.videoHeight) return;
+      if (state === 'loading') playing();
+      const size = { width: video.videoWidth, height: video.videoHeight };
+      hands = smoother.update(result.hands,result.time,size,dimensions()).hands;
+      pacer.handResult(performance.now(),current.latency);
+    };
+  } catch {
+    trackingError();
+  }
+}
+
+function syncSound() {
+  const level = sound.level;
+  volume.value = String(level);
+  element('output').textContent = level + '%';
+  mute.title = level ? 'Silenciar' : 'Ativar som';
+  mute.setAttribute('aria-label',mute.title);
+  mute.querySelector('use')!.setAttribute('href', level ? '#speaker' : '#mute');
+}
+sound.onUnavailable = () => { element('#audio-warning').hidden = false; };
+volume.oninput = () => { sound.setLevel(volume.valueAsNumber); syncSound(); };
+mute.onclick = () => {
+  sound.toggle();
+  if (state === 'playing') sound.unlock();
+  syncSound();
+};
+
+function mode() {
+  document.body.classList.toggle('simulated',simulation.checked);
+  element('#privacy').textContent = simulation.checked
+    ? 'Sem câmera. Use o mouse ou o toque.'
+    : 'A imagem fica só neste dispositivo.';
+}
+simulation.checked = new URLSearchParams(location.search).has('simulado');
+simulation.onchange = mode;
+mode();
+function motion() {
+  reduce.disabled = systemMotion.matches;
+  if (systemMotion.matches) reduce.checked = true;
+}
+motion();
+systemMotion.addEventListener('change',motion);
+
+settings.onclick = () => {
+  if (state === 'playing') interrupt('paused');
+  dialog.showModal();
+};
+dialog.onclose = () => settings.focus();
+start.onclick = begin;
+action.onclick = () => state === 'ended' ? show('home') : begin();
+pause.onclick = () => interrupt('paused');
+finish.onclick = element('#stop').onclick = () => interrupt('ended');
+
+document.addEventListener('keydown', event => {
+  if (dialog.open) return;
+  if (event.key === 'Escape' && (state === 'playing' || state === 'loading')) interrupt('paused');
+});
+function suspend() {
+  if (state === 'playing' || state === 'loading') interrupt('paused');
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+window.addEventListener('pagehide',suspend);
+window.addEventListener('resize', () => {
+  if (state !== 'playing') return;
+  layout();
+  game.resetView(dimensions(), centered.checked);
+});
+
+function pointer(event: PointerEvent) {
+  if (state !== 'playing' || !simulation.checked) return;
+  hands = [fakeHand({ x:event.clientX, y:event.clientY, size:Math.min(88,innerWidth*.12,innerHeight*.14) })];
+}
+canvas.onpointerdown = canvas.onpointermove = pointer;
+canvas.onpointerleave = canvas.onpointercancel = () => { if (simulation.checked) hands = []; };
+canvas.onpointerup = event => { if (event.pointerType !== 'mouse') hands = []; };
