@@ -11,8 +11,11 @@ Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A crian�
 - **Bolhas** — toque na bolha com qualquer parte da mão, inclusive fechada. Ela espera até o toque. Para diminuir o deslocamento, escolha **Manter no centro** nos ajustes.
 - **[Imitar](docs/previas/patinhas.jpg)** — levante a mão, acene, abaixe, leve para um lado ou desenhe uma roda no ar. Uma patinha igual à da lontra acompanha cada palma. A seta lembra o gesto e a lontrinha espera. Use os dois botões no canto inferior direito para repetir ou avançar.
 - **Olhar junto** — acompanhe a pata da lontrinha. Um peixe ou uma estrela aparece no lado indicado. O toque é opcional. O jogo não mede o olhar.
+- **[Névoa](docs/testes/fase-8.md)** — passe a mão pela névoa para encontrar quatro bichinhos. Ao final, eles aparecem juntos.
 
 ## Jogar com um adulto
+
+Na versão em desenvolvimento, use as setas da faixa de cartões em telas pequenas. A paleta clara se chama **Brisa**. Ao encerrar, **Brincar de novo** recomeça com as mesmas escolhas e a duração inteira. As fases novas ainda aguardam publicação.
 
 Escolha uma ilustração para ver a brincadeira no espelho. A prévia é silenciosa e funciona com a câmera desligada. Use o botão na moldura para pausar e retomar. A redução de movimento deixa a prévia parada e retira as gotas do estouro das bolhas.
 
