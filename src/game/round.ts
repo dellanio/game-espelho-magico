@@ -11,18 +11,20 @@ import type { View } from './space';
 import type { Hand } from '../core/types';
 import { BubbleGame } from './bubbles';
 import { Imitate, instructions } from './imitate';
-import { Look } from './look';
-import { drawBubbles, drawImitate, drawLook } from './scene';
+import { Shapes, type PointerAction } from './shapes';
+import { drawShapes } from './shapes-art';
+import { drawBubbles, drawImitate } from './scene';
 
 export interface Game {
   phase: string;
   cue?: string;
   readonly finished?: boolean;
-  step(now: number, hands: Hand[]): boolean | Tone;
+  step(now: number, hands: Hand[], pointer?: PointerAction): boolean | Tone;
+  endDrag?(): void;
   crowded?(value: boolean): void;
   pause?(now: number): void;
   cancelNotes?(): void;
-  resetView(size: View, centered: boolean, now: number): void;
+  resetView(size: View, centered: boolean, now: number, measuring?: boolean): void;
   releasePointer?(): void;
   repeat?(now: number): void;
   advance?(now: number): void;
@@ -42,7 +44,7 @@ function bind<T extends Game>(game: T, label: string, paint: (g: T, frame: Frame
     game: rules,
     label,
     palm,
-    measured: rules.finished !== undefined,
+    measured: rules.finished !== undefined || game instanceof BubbleGame,
     get controls() {
       return !!rules.repeat && rules.phase !== 'farewell';
     },
@@ -78,8 +80,13 @@ export function startRound(mode: string, size: View, centered: boolean): Round {
       );
     case 'nevoa':
       return bind(new Fog(size, centered), 'Névoa. Passe a mão para descobrir o bichinho.', drawFog);
-    case 'olhar':
-      return bind(new Look(size), 'Olhar junto. Acompanhe a pata da lontrinha.', drawLook);
+    case 'encaixe':
+      return bind(
+        new Shapes(size, centered),
+        'Encaixe. Leve o quadrado, o triângulo e o círculo até o contorno igual.',
+        drawShapes,
+        true,
+      );
     case 'imitar':
       return bind(new Imitate(), 'Imitar. ' + instructions.raise, drawImitate, true);
     default:

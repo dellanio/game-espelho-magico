@@ -1,4 +1,5 @@
-import type { Hand, Size, Vec2 } from '../core/types';
+import type { Hand, Vec2 } from '../core/types';
+import { constrain, type View } from './space';
 import { BONES } from '../scene/bones';
 
 export interface Bubble extends Vec2 {
@@ -8,7 +9,11 @@ export interface Bubble extends Vec2 {
 const PALM = [0, 1, 2, 5, 9, 13, 17];
 export const POP_MS = 250;
 const REST_MS = 600;
-const SLOTS = [0.5, 0.3, 0.7];
+// Um passeio por toda a tela. O primeiro convite continua ao alcance curto.
+const SLOTS = [
+  [0.5, 0.55], [0.18, 0.23], [0.5, 0.19], [0.82, 0.23],
+  [0.86, 0.5], [0.82, 0.79], [0.5, 0.82], [0.18, 0.79], [0.14, 0.5],
+];
 
 function nearSegment(c: Vec2, a: Vec2, b: Vec2, limit: number): boolean {
   const dx = b.x - a.x;
@@ -45,7 +50,7 @@ export class BubbleGame {
   bubble: Bubble;
 
   constructor(
-    private view: Size,
+    private view: View,
     private centered = false,
   ) {
     this.bubble = this.place(0);
@@ -53,15 +58,29 @@ export class BubbleGame {
 
   private place(slot: number): Bubble {
     const { width, height } = this.view;
-    return { x: width * SLOTS[slot], y: height * 0.55, radius: Math.min(width, height) * 0.11 };
+    const [u, v] = SLOTS[slot];
+    const inside = (p: Vec2) =>
+      Math.floor((3 * p.x) / width) === Math.floor(3 * u) &&
+      Math.floor((3 * p.y) / height) === Math.floor(3 * v);
+    // Na horizontal estreita, o rótulo da simulação ocupa parte do canto.
+    const m = Math.min(width, height);
+    let radius = m * 0.11;
+    const place = () => constrain(this.view, { x: width * u, y: height * v, w: 2 * radius, h: 2 * radius }, inside);
+    let center = place();
+    if (!inside(center)) {
+      radius = Math.max(22, m * 0.085);
+      center = place();
+    }
+    return { x: center.x, y: center.y, radius };
   }
 
-  resetView(view: Size, centered: boolean): void {
+  resetView(view: View, centered: boolean, _now?: number, measuring = false): void {
     this.view = view;
     this.centered = centered;
     if (centered) this.slot = 0;
     this.bubble = this.place(this.slot);
-    this.covered = true;
+    // Medir os botões ao abrir preserva a presença ou ausência da mão inicial.
+    if (!measuring) this.covered = true;
     this.phase = 'ready';
   }
 

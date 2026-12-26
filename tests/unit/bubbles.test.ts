@@ -1,3 +1,5 @@
+import { screen as withControls, windows } from './windows';
+import { free } from '../../src/game/space';
 import { describe, expect, it } from 'vitest';
 import { fakeHand } from '../../src/dev/fakeHand';
 import { touches, BubbleGame, type Bubble } from '../../src/game/bubbles';
@@ -95,4 +97,31 @@ it('sair da bolha antes de perder a leitura permite novo toque no centro', () =>
   game.step(400, [away]);
   game.step(900, []);
   expect(game.step(950, hand)).toBe(true);
+});
+
+it('visita os nove setores da área útil sem cobrir os controles', () => {
+  for (const [w, h] of windows) {
+    const view = withControls(w, h);
+    const g = new BubbleGame(view);
+    const sectors = new Set<string>();
+    for (let i = 0; i < 9; i++) {
+      const { x, y, radius } = g.bubble;
+      expect(free(view, { x, y, w: radius * 2, h: radius * 2 })).toBe(true);
+      sectors.add([Math.floor(3 * x / w), Math.floor(3 * y / h)].join());
+      expect(g.step(i * 1000, [handAt(g.bubble)])).toBe(true);
+      g.releasePointer();
+      g.step(i * 1000 + 900, []);
+    }
+    expect(sectors.size, w + 'x' + h).toBe(9);
+  }
+});
+
+it('pula um canto ocupado e não dispara outra bolha com a mesma mão parada', () => {
+  const g = new BubbleGame(screen);
+  const hand = handAt({ x: 180, y: 138, radius: 66 });
+  expect(g.step(0, [handAt(g.bubble, 2), hand])).toBe(true);
+  g.step(900, [hand]);
+  expect(g.bubble.x).toBe(500);
+  expect(g.bubble.y).toBeLessThan(200);
+  expect(g.step(1600, [hand])).toBe(false);
 });

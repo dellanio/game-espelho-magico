@@ -4,7 +4,7 @@ test('o contrato mantém os três estados iniciais, o som e os controles do adul
   for (const [key, phase, guide] of [
     ['bolhas', 'ready', false],
     ['imitar', 'showing', true],
-    ['olhar', 'pointing', true],
+    ['encaixe', 'ready', true],
   ] as const) {
     const round = startRound(key, { width: 1280, height: 720 }, false);
     expect(round.game.phase).toBe(phase);

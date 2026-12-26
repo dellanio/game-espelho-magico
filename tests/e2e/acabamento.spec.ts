@@ -13,7 +13,7 @@ for (const [width, height] of [
     for (const target of ['.choices', '#start', '#quick-demo'])
       await expect(page.locator(target)).toBeInViewport({ ratio: 1, timeout: 1000 });
     await page.locator('#quick-demo').click();
-    await page.getByRole('radio', { name: 'Olhar junto' }).check();
+    await page.getByRole('radio', { name: 'Encaixe' }).check();
     await page.locator('#start').click();
     await page.locator('#pause').click();
     await expect(page.locator('#finish')).toBeInViewport({ ratio: 1 });
@@ -30,7 +30,7 @@ for (const reduced of [false, true])
       if (muted) await page.locator('#sound').click();
       const requests: string[] = [];
       page.on('request', (r) => requests.push(r.resourceType()));
-      for (const mode of ['bolhas', 'imitar', 'olhar']) {
+      for (const mode of ['bolhas', 'imitar', 'encaixe']) {
         await page.locator('input[value=' + mode + ']').check();
         await page.locator('#start').click();
         const canvas = page.locator('canvas');
@@ -39,11 +39,13 @@ for (const reduced of [false, true])
           await page.mouse.move(800, 470);
           await page.mouse.move(800, 330, { steps: 6 });
         }
-        if (mode === 'olhar') {
-          await expect(canvas).toHaveAttribute('data-phase', 'visible');
-          await page.mouse.move(230, 288);
+        if (mode === 'encaixe') {
+          await page.mouse.move(366, 504);
+          await page.mouse.down();
+          await page.mouse.move(640, 245, { steps: 5 });
+          await page.mouse.up();
         }
-        await expect(canvas).toHaveAttribute('data-phase', mode === 'bolhas' ? 'popping' : 'happy');
+        await expect(canvas).toHaveAttribute('data-phase', mode === 'bolhas' ? 'popping' : mode === 'encaixe' ? 'placed' : 'happy');
         await page.locator('#stop').click();
         await expect(page.locator('#farewell')).toBeVisible();
         await expect(page.locator('#sound')).toHaveAccessibleName(muted ? 'Ativar som' : 'Silenciar');

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fakeHand } from '../../src/dev/fakeHand';
-const games = ['nevoa', 'cesta', 'sons', 'vez'];
+const games = ['encaixe', 'nevoa', 'cesta', 'sons', 'vez'];
 const scene = (p: Page) => p.locator('.scene canvas');
 const phase = async (p: Page, name: string) =>
   expect(scene(p)).toHaveAttribute('data-phase', name, { timeout: 1500 });
@@ -59,7 +59,7 @@ for (const mode of games)
     'mist',
     'lilac',
     'camera',
-    ...(mode === 'cesta' || mode === 'vez' ? ['toque'] : []),
+    ...(mode === 'encaixe' || mode === 'cesta' || mode === 'vez' ? ['toque'] : []),
   ]) {
     test(mode + ' até o fim ' + variant, async ({ page: p }) => {
       const camera = variant === 'camera',
@@ -79,7 +79,7 @@ for (const mode of games)
         });
       await p.goto(camera ? '/' : '/?simulado');
       await p.locator('input[value=bolhas]').focus();
-      for (let i = 0; i < 3 + games.indexOf(mode); i++) await p.keyboard.press('ArrowRight');
+      for (let i = 0; i < 2 + games.indexOf(mode); i++) await p.keyboard.press('ArrowRight');
       await expect(p.locator('#mirror canvas')).toHaveAttribute('data-preview', mode, { timeout: 1000 });
       await press(p, 'settings');
       if (slow) {
@@ -109,8 +109,14 @@ for (const mode of games)
           await p.clock.fastForward(200);
           ms -= 200;
         }
-        if (camera) await p.evaluate(() => window.dispatchEvent(new Event('points')));
-        await tick(p, Math.ceil(ms / (slow ? 0.65 : 1)));
+        if (camera) {
+          await p.evaluate(() => window.dispatchEvent(new Event('points')));
+          await p.clock.fastForward(ms);
+          // Uma nova leitura com o relógio já avançado, antes do desenho.
+          // O filtro descarta pontos que chegam com o mesmo instante do quadro anterior.
+          await p.evaluate(() => window.dispatchEvent(new Event('points')));
+          await p.clock.runFor(64);
+        } else await tick(p, Math.ceil(ms / (slow ? 0.65 : 1)));
       };
       if (camera) await wait(920);
       const move = async (x: number, y: number) => {
@@ -141,6 +147,29 @@ for (const mode of games)
         if (mode !== 'sons') await press(p, 'repeat');
         await wait(850);
       }
+      if (mode === 'encaixe') {
+        for (const [key, x, target] of [
+          ['quadrado', 366, 640],
+          ['triangulo', 640, 914],
+          ['circulo', 914, 366],
+        ] as const) {
+          await phase(p, 'ready');
+          await move(x, 504);
+          if (!finger && !camera) await p.mouse.down();
+          await wait(90);
+          await phase(p, 'carrying');
+          await expect(scene(p)).toHaveAttribute('data-cue', key);
+          for (let step = 1; step <= 6; step++)
+            await move(x + (target - x) * step / 6, 504 - 259 * step / 6);
+          if (finger) {
+            await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            down = false;
+          } else if (!camera) await p.mouse.up();
+          await wait(110);
+          await phase(p, 'placed');
+          await wait(1000);
+        }
+      }
       if (mode === 'nevoa') {
         for (const [i, cue] of ['peixe', 'tartaruga', 'cavalo-marinho', 'caranguejo'].entries()) {
           await phase(p, 'ready');
@@ -152,7 +181,7 @@ for (const mode of games)
           if (!camera && i === 0) {
             await press(p, 'advance');
             await wait(70);
-          } else await wait(4600);
+          } else await wait(2600);
           await phase(p, 'leaving');
           await wait(610);
           if (i < 3) await wait(810);
@@ -306,3 +335,29 @@ for (const mode of games) {
     }
   });
 }
+
+test('Névoa congela a descoberta na pausa e passa sozinha para a tartaruga', async ({ page: p }) => {
+  const stamp = Date.parse('2026-12-26T12:00:00Z');
+  await p.clock.install({ time: new Date(stamp) });
+  await p.goto('/?simulado');
+  await p.clock.pauseAt(new Date(stamp + 5000));
+  await p.locator('[value=nevoa]').check();
+  await press(p, 'start');
+  await tick(p, 850);
+  await p.mouse.move(460, 400);
+  await p.mouse.move(820, 400, { steps: 6 });
+  await tick(p, 900);
+  await phase(p, 'found');
+  await press(p, 'pause');
+  await tick(p, 30000);
+  await press(p, 'action');
+  await tick(p, 1000);
+  await phase(p, 'found');
+  await expect(scene(p)).toHaveAttribute('data-cue', 'peixe');
+  await tick(p, 750);
+  await phase(p, 'leaving');
+  await tick(p, 610);
+  await expect(scene(p)).toHaveAttribute('data-cue', 'tartaruga');
+  await tick(p, 810);
+  await phase(p, 'ready');
+});

@@ -36,15 +36,3 @@ test('a mão da prévia se aproxima, toca e volta a esperar', () => {
   expect(previewFrame(5600, false)).toEqual(previewFrame(0, false));
   expect(previewFrame(0, true)).toEqual(previewFrame(1980, true));
 });
-
-test('a pata estendida aponta para a estrela na prévia de Olhar junto', () => {
-  const shoulder = { x: 142 + 49 * 1.04, y: 259 + 41 * 1.04 };
-  // A ponta do dedo fica 12 unidades acima do eixo do braço.
-  const finger = Math.atan2(-12, 123);
-  for (const still of [false, true]) {
-    const pose = previewFrame(1600, still);
-    expect(pose.star).toBe(1);
-    const target = Math.atan2(105 + pose.drift * 4 - shoulder.y, 290 - shoulder.x);
-    expect(Math.abs(pose.point + finger - target)).toBeLessThan(0.04);
-  }
-});

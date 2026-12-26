@@ -19,8 +19,6 @@ export function previewFrame(elapsed: number, still: boolean) {
     burst: t >= 1800 ? t - 1800 : undefined,
     next: swing(3010, 780),
     paw: 0.42 - 1.54 * (swing(180, 1080) - swing(3700, 1250)) + 0.85 * (swing(1580, 720) - swing(2300, 740)),
-    point: 0.36 - 1.37 * (swing(150, 800) - swing(3830, 1020)),
-    star: swing(950, 490) - swing(3400, 480),
     drift: still ? 0 : Math.sin((t / 5600) * Math.PI * 2),
   };
 }

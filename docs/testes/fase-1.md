@@ -10,7 +10,8 @@ O objetivo é verificar no seu computador se o toque corresponde à posição da
 
 ```sh
 git fetch origin
-git switch fase-1-bolhas
+git switch main
+git pull --ff-only origin main
 npm ci
 npm run dev
 ```
@@ -31,7 +32,7 @@ Nas duas opções de código-fonte, use [localhost na porta 5175](http://localho
 1. **Antes de jogar.** Mantenha o som do equipamento baixo. Na engrenagem, confira volume inicial de 10% e **Testar sem câmera** desmarcado. A câmera deve continuar desligada.
 2. **Permissão.** Escolha **Jogar**. Autorize apenas vídeo. O reflexo deve acompanhar seu movimento para o mesmo lado. Se a mão já estiver sobre o alvo quando aparecer, afaste-a e volte.
 3. **Toque.** Encoste devagar com a ponta de um dedo, a palma, o punho e a mão fechada. Repita dos dois lados. Uma bolha reage uma única vez mesmo com duas mãos simultâneas. Mover-se fora dela não produz efeito.
-4. **Alcance.** Abra **Ajustes** e marque **Manter no centro**. Feche e continue. Sentado, faça movimentos pequenos com uma mão. Mantenha a mão parada sobre o alvo e depois tire-a do quadro. Verifique que não há sequência de estouros. Afaste a mão visivelmente da bolha e toque outra vez.
+4. **Alcance.** Estoure uma sequência de nove bolhas. Mova a mão para liberar o alvo entre os toques. Confira os cantos, as laterais e as regiões superior e inferior. Abra **Ajustes** e marque **Manter no centro**. Feche e continue. Sentado, faça movimentos pequenos com uma mão. Mantenha a mão parada sobre o alvo e depois tire-a do quadro. Verifique que não há sequência de estouros. Afaste a mão visivelmente da bolha e toque outra vez.
 5. **Estímulos.** O botão do alto-falante silencia de imediato. Confira que a bolha continua respondendo em silêncio. Teste **Reduzir movimento** e confirme que só há uma dissolução suave. Não deve haver clarão ou aceleração automática.
 6. **Interrupção.** Pressione Esc. Confira a câmera desligada, se nenhuma outra aplicação a estiver usando. Retome e mude de aba. Ao voltar, a sessão deve continuar pausada, sem som. Redimensione a janela e verifique o alinhamento ao retomar.
 7. **Fim.** Use o X para encerrar. A despedida deve aparecer e a câmera deve desligar. Inicie outra sessão e confirme que o silêncio escolhido permanece. Desligue o servidor com Ctrl+C ao terminar.

@@ -21,7 +21,7 @@ test('a seleção anima cada brincadeira dentro do espelho sem abrir câmera, á
   await page.goto('/');
   const radio = page.getByRole('radio', { name: 'Bolhas' });
   await radio.focus();
-  for (const value of ['bolhas', 'imitar', 'olhar']) {
+  for (const value of ['bolhas', 'imitar', 'encaixe']) {
     if (value !== 'bolhas') await page.keyboard.press('ArrowRight');
     await expect(glass(page)).toHaveAttribute('data-preview', value, { timeout: 1500 });
     const old = await pixels(page);
@@ -63,8 +63,8 @@ test.describe('tela pequena', () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 667 } });
   test('espelho e botões visíveis com toque e movimento reduzido pelo painel', async ({ page }) => {
     await page.goto('/?simulado');
-    await page.getByRole('radio', { name: 'Olhar junto' }).tap();
-    await expect(glass(page)).toHaveAttribute('data-preview', 'olhar');
+    await page.getByRole('radio', { name: 'Encaixe' }).tap();
+    await expect(glass(page)).toHaveAttribute('data-preview', 'encaixe');
     await expect(page.locator('#mirror')).toBeInViewport({ ratio: 1 });
     await page.locator('#settings').tap();
     await page.locator('#reduce').check();

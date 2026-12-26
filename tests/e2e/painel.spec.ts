@@ -28,7 +28,7 @@ test('ajustes com teclado, cancelar, restaurar e manter silêncio entre modos', 
   await expect(page.getByLabel('Reduzir movimento')).toBeChecked();
   await page.getByText('Pronto').click();
   await page.locator('#change').click();
-  await page.getByRole('radio', { name: 'Olhar junto' }).check();
+  await page.getByRole('radio', { name: 'Encaixe' }).check();
   await settings.click();
   await expect(page.getByLabel('Cores')).toHaveValue('lilac');
   await page.getByText('Restaurar padrões').click();

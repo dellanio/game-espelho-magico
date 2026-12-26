@@ -6,7 +6,7 @@ A fase 1, Bolhas, entrou na main pelo [PR 1](https://github.com/dellanio/game-es
 
 **Fases 8 a 11.** Consulte as [regras comuns](superpowers/specs/2026-12-26-novas-brincadeiras.md) e o estado de cada entrega abaixo.
 
-As fases novas ficam em PRs encadeados para a main, sem integração ou publicação. A publicação cabe ao responsável. Em todas as fases, a câmera física e o conforto sensorial com o equipamento da família dependem de conferência presencial. Usamos mídia sintética para testar a captura com o rastreio original. A simulação por ponteiro não usa câmera.
+As fases 8 a 11 já entraram na main pelos PRs 9 a 12. A fase 12 substitui a terceira brincadeira por [Encaixe](testes/fase-12.md). A publicação cabe ao responsável. Em todas as fases, a câmera física e o conforto sensorial com o equipamento da família dependem de conferência presencial. Usamos mídia sintética para testar a captura com o rastreio original. A simulação por ponteiro não usa câmera.
 
 ## 2 · Imitar
 
@@ -14,7 +14,7 @@ As fases novas ficam em PRs encadeados para a main, sem integração ou publica�
 
 Seleção ilustrada, gestos relativos à palma e controle de demonstração. A revisão identificou sobreposição da pata com o olho e um falso movimento com dois dedos na simulação. Corrigimos a pose e separamos os ponteiros. Passaram 29 testes unitários, 18 de navegador, tipos e build.
 
-## 3 · Olhar junto
+## 3 · Olhar junto (substituída na fase 12)
 
 `fase-3-olhar-junto` · [Roteiro](testes/fase-3.md)
 
@@ -122,4 +122,24 @@ Os PRs têm a main como destino. A ordem de integração por merge commit vai da
 
 ### Cartão da vitrine
 
-Escolha entre Bolhas, Imitar, Olhar junto, Névoa, Cesta, Sons no ar e Minha vez, sua vez. O vídeo não sai do navegador.
+Escolha entre Bolhas, Imitar, Encaixe, Névoa, Cesta, Sons no ar e Minha vez, sua vez. O vídeo não sai do navegador.
+
+## 12 · Encaixe, Bolhas e Névoa
+
+A fase mantém sete brincadeiras. [Especificação](superpowers/specs/2026-12-26-encaixe.md) · [Roteiro](testes/fase-12.md) · [Arrasto](previas/encaixe/arrasto.jpg) · [Conjunto completo](previas/encaixe/fim.jpg)
+
+- Em Bolhas, o primeiro alvo fica no centro e os seguintes percorrem as outras oito regiões livres. A opção de manter no centro continua disponível. As dimensões reais dos controles definem a área segura.
+- Em Névoa, a figura fica limpa por dois segundos no ritmo padrão. A transição para a próxima é automática. A pausa suspende esse intervalo e o quarto bichinho leva à despedida.
+- Em Encaixe, a mão pode escolher qualquer peça. Cada forma entra apenas no próprio contorno. Ao perder o rastreio, só há retomada breve junto à peça. Na simulação, dá para arrastar ou selecionar e tocar no molde. O adulto pode desfazer a seleção e demonstrar a próxima entrega pelo teclado.
+
+### Acessibilidade e verificação
+
+| Conferência | Resultado | Evidência |
+| --- | --- | --- |
+| Alcance e disposição | Passou em simulação | Nove regiões de Bolhas e seis alvos de Encaixe nas dez janelas, com os controles do navegador. |
+| Ação e repetição | Passou em simulação | Palma, punho, dedos, mãos abertas e fechadas, perda curta e longa, pausa, rotação e tentativa em molde diferente. |
+| Compreensão sem áudio | Passou em simulação | O sorriso permanece visível mesmo com o ponteiro parado. A borda indica a seleção. A redução de movimento mantém a pose do espelho. |
+| Troca de figura | Passou em simulação | As quatro descobertas de Névoa avançam automaticamente. A pausa de 30 segundos não consome a espera. |
+| Câmera e conforto no equipamento da família | Pendente | Conferir ao vivo alcance, alinhamento, volume e conforto com o roteiro da fase. |
+
+A revisão independente identificou a sobreposição da mão no sorriso, um setor de Bolhas perdido em 568 × 320 e a possibilidade de encaixe depois de uma leitura interrompida. Os três ajustes têm testes de regressão. O ensaio com pontos sintéticos envia uma nova leitura após avançar o relógio, pois o filtro descarta repetições do mesmo instante. O rastreador de produção não mudou.

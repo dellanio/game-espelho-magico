@@ -2,8 +2,7 @@ import { gallery } from './gallery';
 import type { Frame, Round } from './round';
 import type { Hand } from '../core/types';
 import { Imitate, instructions, pawPlacement } from './imitate';
-import { Look } from './look';
-import { otter, paw, pawPose, pose, guide, ease, treasure, heartOpacity } from './otter';
+import { otter, paw, pawPose, pose, guide, heartOpacity } from './otter';
 import { BubbleGame, POP_MS, type Bubble } from './bubbles';
 import { bubbleRipples } from './magic';
 
@@ -137,28 +136,9 @@ export function draw(round: Round, frame: Frame) {
   round.render(frame);
   ctx.canvas.dataset.phase = round.game.phase;
   if (round.game.cue) ctx.canvas.dataset.cue = round.game.cue;
+  else if (ctx.canvas.dataset.cue) delete ctx.canvas.dataset.cue;
 }
 
-export function drawLook(game: Look, { ctx, now, reduced, pointer }: Frame) {
-  const { x, y, radius } = game.target;
-  const dir = game.cue === 'left' ? -1 : 1;
-  const scale = Math.min(innerWidth / 700, innerHeight / 460);
-  const cx = innerWidth / 2,
-    cy = innerHeight * 0.58;
-  const angle = Math.atan2(y - cy - 41 * scale, Math.abs(x - cx) - 49 * scale);
-  const age = now - game.since;
-  const t = reduced || game.phase !== 'pointing' ? 1 : ease(age / 650);
-  otter(ctx, cx, cy, dir * scale, 0.46 + (angle - 0.46) * t, game.phase === 'happy', true, heartOpacity(age));
-  if (game.phase !== 'pointing') {
-    ctx.save();
-    if (game.phase === 'visible') ctx.globalAlpha = 0.35 + 0.65 * ease(age / 320);
-    if (game.phase === 'happy') ctx.globalAlpha = 1 - ease(age / 550);
-    treasure(ctx, game.cue === 'left', x, y, radius);
-    ctx.restore();
-  }
-
-  if (pointer) drawHand(ctx, pointer);
-}
 export function drawImitate(game: Imitate, { ctx, now, reduced, pointer, paws }: Frame) {
   const scale = Math.min(innerHeight / 470, innerWidth / 330);
   const x = Math.max(85 * scale, innerWidth * 0.23);
@@ -168,7 +148,7 @@ export function drawImitate(game: Imitate, { ctx, now, reduced, pointer, paws }:
   const y = Math.max(preferred, controls + 144 * scale);
   const happy = game.phase === 'happy';
   const target = pawPose(game.cue, pose(game, now, reduced));
-  otter(ctx, x, y, scale, target, happy, false, heartOpacity(now - game.since));
+  otter(ctx, x, y, scale, target, happy, heartOpacity(now - game.since));
   if (!happy) guide(ctx, game.cue, x, y, scale);
   if (ctx.canvas.dataset.cue !== game.cue) {
     ctx.canvas.setAttribute('aria-label', 'Imitar. ' + instructions[game.cue]);
@@ -192,9 +172,6 @@ export function illustration(mode: string) {
   if (gallery[mode]) gallery[mode].card(c);
   else if (mode === 'bye') {
     otter(c, 147, 131, 0.96, -1.08, true);
-  } else if (mode === 'olhar') {
-    treasure(c, true, 111, 94, 113);
-    treasure(c, false, 235, 159, 76);
   } else if (mode === 'imitar') {
     otter(c, 141, 110, 1.16, -1.12, false);
   } else {
