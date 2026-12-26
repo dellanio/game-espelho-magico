@@ -1,0 +1,25 @@
+# Dependências e saídas
+node_modules/
+/dist/
+/pacote/
+public/mediapipe/
+
+# Testes
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# Temporários e restos de ferramentas
+.tmp-*/
+.tmp-logs/
+output/
+.wrangler/
+*.backup-*.md
+.superpowers/
+__pycache__/
+*.pyc
+
+# Segredos
+.env
+.env.*
+!.env.example
