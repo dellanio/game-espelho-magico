@@ -418,3 +418,115 @@ body[data-state='home'] .controls .round,
     max-width: 244px;
   }
 }
+
+.shelf {
+  grid-area: choices;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.4dvh;
+}
+.shelf .choices {
+  width: 100%;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: 1.75vmin;
+}
+.shelf .choices label {
+  width: calc((100% - 5.25vmin) / 4);
+  font-size: clamp(18px, 2.52vmin, 26px);
+  line-height: 1.06;
+  padding: 4px 0 8px;
+  border-radius: 3.6vmin;
+}
+.shelf img {
+  height: 10dvh;
+  width: 90%;
+  object-fit: contain;
+}
+.arrow {
+  display: none;
+}
+@media (min-width: 720px) and (min-height: 720px) and (orientation: landscape) {
+  #home {
+    width: min(88vw, 159dvh);
+    grid-template-columns: 40% 57%;
+    column-gap: 3%;
+  }
+  #home h1 {
+    font-size: min(7vw, 10dvh);
+  }
+  .shelf {
+    margin-bottom: 3.2dvh;
+  }
+}
+@media (min-width: 720px) and (min-height: 720px) and (orientation: portrait) {
+  .shelf {
+    max-width: 65dvh;
+    margin-bottom: 2.5dvh;
+  }
+  .shelf img {
+    height: 8dvh;
+  }
+}
+@media (max-width: 719px), (max-height: 719px) {
+  .shelf {
+    --count: 2;
+    max-width: 500px;
+    margin-bottom: 0;
+  }
+  .arrow {
+    display: flex;
+    background: var(--paper);
+    color: #533573;
+    min-width: 44px;
+    width: 44px;
+    min-height: 44px;
+    box-shadow: 0 3px #b59ac3;
+    font: 500 36px/1 var(--round);
+    padding: 0 0 6px;
+  }
+  .shelf .choices {
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    scroll-padding: 0 8px;
+    gap: 16px;
+    padding: 12px 8px 15px;
+  }
+  .shelf .choices label {
+    scroll-snap-align: start;
+    flex: 0 0 calc((100% + 16px) / var(--count) - 16px);
+    font-size: 18px;
+    border-radius: 20px;
+    line-height: 1.02;
+    padding: 1px 0 5px;
+  }
+  .shelf .choices label:has(:focus-visible) {
+    outline-offset: 2px;
+  }
+  .shelf img {
+    height: min(16dvh, 70px);
+  }
+}
+@media (min-width: 780px) and (max-height: 719px) {
+  .shelf {
+    --count: 3;
+  }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  #home h1 {
+    margin-bottom: 0;
+  }
+  .shelf img {
+    height: 12dvh;
+  }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .shelf img {
+    height: 9dvh;
+  }
+}

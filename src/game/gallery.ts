@@ -1,0 +1,9 @@
+import type { Brush } from './animals';
+import { fogCard, fogPreview } from './fog-art';
+
+export const gallery: Record<
+  string,
+  { card: (c: Brush) => void; preview: (c: Brush, t: number, still: boolean) => void }
+> = {
+  nevoa: { card: fogCard, preview: fogPreview },
+};

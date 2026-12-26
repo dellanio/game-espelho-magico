@@ -81,6 +81,10 @@ export class Imitate {
   demonstrationAt = 0;
   private origins = new Map<number, Reference>();
 
+  releasePointer() {
+    this.resetView();
+  }
+
   resetView() {
     this.origins.clear();
   }

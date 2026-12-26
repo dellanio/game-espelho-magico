@@ -1,12 +1,12 @@
+import { fresh, type View } from './game/space';
 import './style.css';
 import './home.css';
 import { Camera, chooseCamera, type CameraProblem } from './camera/camera';
 import { FramePacer } from './core/pacer';
 import type { Hand } from './core/types';
 import { fakeHand } from './dev/fakeHand';
-import { BubbleGame } from './game/bubbles';
-import { Look } from './game/look';
-import { Imitate, palm, instructions } from './game/imitate';
+import { startRound, type Round } from './game/round';
+import { palm } from './game/imitate';
 import { draw, illustration } from './game/scene';
 import { Mirror } from './game/preview';
 import { Session } from './game/session';
@@ -46,7 +46,7 @@ const pause = element('#pause');
 const dimensions = () => ({ width: innerWidth, height: innerHeight });
 
 let state: State = 'home';
-let game: BubbleGame | Imitate | Look;
+let round: Round;
 let session = new Session();
 let alarm = 0;
 const time = () => session.motion(performance.now());
@@ -63,6 +63,51 @@ for (const choice of choices) {
   choice.onchange = () => mirror.select(choice.value);
   if (choice.checked) mirror.select(choice.value);
 }
+const row = element('.choices'),
+  prev = element('#prev'),
+  next = element('#next');
+function arrows() {
+  prev.style.visibility = row.scrollLeft > 1 ? 'visible' : 'hidden';
+  next.style.visibility = row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? 'visible' : 'hidden';
+}
+function reveal() {
+  const selected = element<HTMLInputElement>('.choices :checked');
+  const card = selected.parentElement!.getBoundingClientRect();
+  const strip = row.getBoundingClientRect();
+  if (card.left < strip.left || card.right > strip.right)
+    selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  arrows();
+}
+row.addEventListener('change', reveal);
+row.addEventListener('scroll', arrows);
+row.addEventListener('scrollend', () => {
+  const bounds = row.getBoundingClientRect();
+  const selected = element('.choices :checked').getBoundingClientRect();
+  if (selected.right < bounds.left + 2 || selected.left > bounds.right - 2) {
+    const visible = Array.from(choices).filter((c) => {
+      const x = c.getBoundingClientRect();
+      return x.left >= bounds.left - 1 && x.right <= bounds.right + 1;
+    });
+    (selected.left < bounds.left ? visible[0] : visible.at(-1))?.click();
+  }
+});
+new ResizeObserver(reveal).observe(row);
+for (const [button, step] of [
+  [prev, -1],
+  [next, 1],
+] as const)
+  button.onclick = () => {
+    const edge = row.getBoundingClientRect();
+    const target = (step === 1 ? Array.from(choices) : Array.from(choices).reverse()).find((c) =>
+      step === 1
+        ? c.getBoundingClientRect().right > edge.right + 1
+        : c.getBoundingClientRect().left < edge.left - 1,
+    );
+    if (target) {
+      target.click();
+      target.focus({ preventScroll: true });
+    }
+  };
 let hands: Hand[] = [];
 let lastHandsAt = 0;
 let camera: Camera | undefined;
@@ -88,7 +133,8 @@ function show(next: State, problem?: CameraProblem) {
   element('#home').hidden = state !== 'home';
   element('.scene').hidden = !playing;
   pause.hidden = element('#stop').hidden = !playing;
-  element('#guide').hidden = !playing || game instanceof BubbleGame;
+  element('#guide').hidden = !playing || !round.controls;
+  element('#again').hidden = state !== 'ended';
   farewell.hidden = state !== 'ended';
   element('#change').hidden = state !== 'paused';
   element('#mode').hidden = !playing || !simulation.checked;
@@ -121,24 +167,46 @@ function layout() {
   smoother.reset();
 }
 
+function measure(): View {
+  const hidden = goodbye.hidden;
+  goodbye.style.visibility = 'hidden';
+  goodbye.hidden = false;
+  const blocked = Array.from(
+    document.querySelectorAll<HTMLElement>('#pause,#stop,#sound,#settings,#guide,#mode,#goodbye'),
+  )
+    .filter((e) => !e.hidden)
+    .map((e) => e.getBoundingClientRect());
+  goodbye.hidden = hidden;
+  goodbye.style.removeProperty('visibility');
+  return { ...dimensions(), blocked };
+}
+function playStep(t: number) {
+  const result = round.game.step(t, hands);
+  if (result === true) sound.pop();
+  else if (result) sound.play(result);
+  if (round.measured) element('#guide').hidden = !round.controls;
+}
 function frame(now: number) {
   if (state !== 'playing') return;
   if (pacer.shouldDraw(now)) {
     // Não manter uma patinha congelada se a câmera parar de devolver quadros.
-    if (game instanceof Imitate && !simulation.checked && hands.length && now - lastHandsAt > 500) {
+    if ((round.palm || round.measured) && !simulation.checked && hands.length && !fresh(lastHandsAt, now)) {
       hands = [];
-      game.resetView();
+      if (round.palm) round.game.resetView(dimensions(), centered.checked, time());
     }
     const t = time();
-    if (game.step(t, hands)) sound.pop();
-    draw(
+    playStep(t);
+    if (round.game.finished) {
+      interrupt('ended');
+      return;
+    }
+    draw(round, {
       ctx,
-      game,
-      t,
-      systemMotion.matches || reduce.checked,
-      simulation.checked ? hands[0] : undefined,
-      paws.checked ? hands : [],
-    );
+      now: t,
+      reduced: systemMotion.matches || reduce.checked,
+      pointer: simulation.checked ? hands[0] : undefined,
+      paws: paws.checked ? hands : [],
+    });
   }
   animation = requestAnimationFrame(frame);
 }
@@ -169,6 +237,7 @@ function playing() {
   clearTimeout(timeout);
   session.resume(performance.now(), pace.value === 'slow');
   show('playing');
+  if (round.measured) round.game.resetView(measure(), centered.checked, time());
   schedule();
   animation = requestAnimationFrame(frame);
 }
@@ -183,14 +252,17 @@ function release() {
   camera?.stop();
   camera = undefined;
   sound.close();
-  if (game instanceof Imitate) game.resetView();
+  if (round.palm) round.game.releasePointer?.();
   hands = [];
   smoother.reset();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
 function interrupt(next: 'paused' | 'ended' | 'error', problem?: CameraProblem) {
-  if (state === 'playing') session.pause(performance.now());
+  if (state === 'playing') {
+    session.pause(performance.now());
+    round.game.pause?.(time());
+  }
   release();
   show(next, problem);
 }
@@ -219,32 +291,21 @@ async function openCamera(current: HandTracker) {
 }
 
 function begin() {
-  if (state === 'home') {
+  if (state === 'home' || state === 'ended') {
     session = new Session();
     session.configure(Number(duration.value));
     delete canvas.dataset.cue;
     const mode = element<HTMLInputElement>('[name="game"]:checked').value;
-    game =
-      mode === 'olhar'
-        ? new Look(dimensions())
-        : mode === 'imitar'
-          ? new Imitate()
-          : new BubbleGame(dimensions(), centered.checked);
-    canvas.setAttribute(
-      'aria-label',
-      game instanceof Look
-        ? 'Olhar junto. Acompanhe a pata da lontrinha.'
-        : game instanceof Imitate
-          ? 'Imitar. ' + instructions[game.cue]
-          : 'Bolhas. Toque na bolha com qualquer parte da mão.',
-    );
-  } else game.resetView(dimensions(), centered.checked);
+    round = startRound(mode, dimensions(), centered.checked);
+    document.body.classList.toggle('measured', round.measured);
+    canvas.setAttribute('aria-label', round.label);
+  } else round.game.resetView(dimensions(), centered.checked, time());
   layout();
   pacer = new FramePacer();
   sound.unlock();
   show('loading');
   if (simulation.checked) {
-    if (!(game instanceof Imitate)) game.releasePointer();
+    round.game.releasePointer?.();
     playing();
     return;
   }
@@ -260,7 +321,7 @@ function begin() {
       if (!video.videoWidth || !video.videoHeight) return;
       if (state === 'loading') {
         layout();
-        if (result.hands.length) game.resetView(dimensions(), centered.checked);
+        if (result.hands.length) round.game.resetView(dimensions(), centered.checked, time());
         playing();
       }
       // Quadros sem mãos também confirmam que o motor segue respondendo.
@@ -269,7 +330,7 @@ function begin() {
       const size = { width: video.videoWidth, height: video.videoHeight };
       lastHandsAt = performance.now();
       hands = smoother.update(result.hands, result.time, size, dimensions()).hands;
-      if (game instanceof Imitate && game.step(time(), hands)) sound.pop();
+      if (round.palm || round.measured) playStep(time());
       pacer.handResult(performance.now(), current.latency);
     };
   } catch {
@@ -385,13 +446,13 @@ dialog.onclose = () => {
   if (state === 'paused' || state === 'error') session.configure(Number(duration.value));
   settings.focus();
 };
-start.onclick = begin;
+element('#again').onclick = start.onclick = begin;
 element('#change').onclick = () => show('home');
 element('#repeat').onclick = () => {
-  if (!(game instanceof BubbleGame)) game.repeat(time());
+  round.game.repeat?.(time());
 };
 element('#advance').onclick = () => {
-  if (!(game instanceof BubbleGame)) game.advance(time());
+  round.game.advance?.(time());
 };
 tryDemo.onclick = () => {
   simulation.checked = true;
@@ -416,7 +477,7 @@ window.addEventListener('pagehide', suspend);
 window.addEventListener('resize', () => {
   if (state !== 'playing' && state !== 'loading') return;
   layout();
-  game.resetView(dimensions(), centered.checked);
+  round.game.resetView(round.measured ? measure() : dimensions(), centered.checked, time());
 });
 
 function pointer(event: PointerEvent) {
@@ -428,7 +489,7 @@ function pointer(event: PointerEvent) {
     size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14),
   });
   // A palma, em vez da ponta do indicador, acompanha o toque em Imitar.
-  if (game instanceof Imitate) {
+  if (round.palm) {
     const center = palm(hand);
     for (const point of hand.points) {
       point.x += event.clientX - center.x;
@@ -440,27 +501,25 @@ function pointer(event: PointerEvent) {
 canvas.onpointermove = (event) => {
   if (!event.isPrimary) return;
   pointer(event);
-  if (state === 'playing' && simulation.checked && game instanceof Imitate && game.step(time(), hands))
-    sound.pop();
+  if (state === 'playing' && simulation.checked && (round.palm || round.measured)) playStep(time());
 };
 canvas.onpointerdown = (event) => {
   if (!event.isPrimary) return;
   if (!simulation.checked || state !== 'playing') return;
   pointer(event);
   // Um toque curto pode começar e terminar entre dois desenhos.
-  if (game.step(time(), hands)) sound.pop();
+  playStep(time());
 };
 canvas.onpointerleave = canvas.onpointercancel = (event) => {
   if (!event.isPrimary) return;
   if (simulation.checked) {
     hands = [];
-    if (game instanceof Imitate) game.resetView();
+    if (round.palm || round.measured) round.game.releasePointer?.();
   }
 };
 canvas.onpointerup = (event) => {
   if (!event.isPrimary) return;
   if (!simulation.checked || event.pointerType === 'mouse') return;
   hands = [];
-  if (game instanceof Imitate) game.resetView();
-  if (!(game instanceof Imitate)) game.releasePointer();
+  round.game.releasePointer?.();
 };

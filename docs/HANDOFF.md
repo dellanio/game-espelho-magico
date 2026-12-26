@@ -4,7 +4,9 @@ A fase 1, Bolhas, entrou na main pelo [PR 1](https://github.com/dellanio/game-es
 
 [Especificação](superpowers/specs/2026-12-26-espelho-magico.md) · [Continuação](superpowers/specs/2026-12-26-continuacao.md) · [Plano](superpowers/plans/2026-12-26-fases-2-a-5.md) · [Teste de Bolhas](testes/fase-1.md)
 
-O responsável autorizou avançar e publicar sem paradas. Em todas as fases, a câmera física e o conforto sensorial com o equipamento da família dependem de conferência presencial. Usamos mídia sintética para testar a captura com o rastreio original. A simulação por ponteiro não usa câmera.
+**Fases 8 a 11.** Consulte as [regras comuns](superpowers/specs/2026-12-26-novas-brincadeiras.md) e o estado de cada entrega abaixo.
+
+As fases novas ficam em PRs encadeados para a main, sem integração ou publicação. O responsável publica depois de conferir a câmera. Em todas as fases, a câmera física e o conforto sensorial com o equipamento da família dependem de conferência presencial. Usamos mídia sintética para testar a captura com o rastreio original. A simulação por ponteiro não usa câmera.
 
 ## 2 · Imitar
 
@@ -59,3 +61,16 @@ A lontra convida a levantar, acenar, abaixar, estender e fazer uma roda. A seta 
 A revisão independente identificou uma roda ampla que falhava quando o rastreio produzia muitos pontos e a sobreposição do coração com o botão de encerrar em 320 × 480. A correção preserva a forma da volta ao compactar os pontos e reserva espaço para o coração e a seta. O teste de roda repete o movimento com até 1.600 passos. O sorriso mantém o movimento da demonstração em curso.
 
 **Verificação.** Passaram 56 testes unitários e 44 de navegador, a verificação de tipos e a compilação. O ciclo completo funcionou com mouse e também com toque simulado em 375 × 667 no ritmo lento, sem som e com movimento reduzido. Dois conjuntos de pontos sintéticos confirmaram a posição das patinhas e a remoção ao perder as mãos. Separadamente, o modelo original rodou com vídeo sintético durante 65 segundos sem requisições na partida. A segunda revisão confirmou as duas correções. O teste presencial e a auditoria local com Impeccable seguem pendentes.
+
+## 8 · Névoa
+
+Quatro descobertas, despedida de cinco segundos e [roteiro de câmera](testes/fase-8.md). A entrada tem uma grade ou uma faixa de cartões inteiros. A antiga paleta Névoa agora é Brisa. Todas as brincadeiras permitem recomeçar pela tela Até logo. As patinhas da fase 7 continuam exclusivas de Imitar e aguardam publicação.
+
+### Premissas
+
+- O desenho sintético do quarto é só uma referência de inspeção. Posição e alcance na câmera real podem variar. Os tempos e as distâncias são escolhas de projeto, sem validação clínica.
+- Uma malha de 64 × 42 pontos aproxima o contorno de cada adesivo com elipses. A abertura junto aos olhos não soma progresso. O cálculo é independente da resolução do Canvas e não lê o vídeo.
+- A simulação reserva espaço para o rótulo. A lua é medida invisível e a mão que desaparece não continua um traço. Uma saída explícita do toque encerra o contato.
+- A revisão independente levou ao descarte das últimas posições na pausa e na descoberta, a uma alternativa de áudio para navegadores sem suporte à retenção de ganho e a ajustes na máscara do cavalo-marinho e na prévia.
+
+**Verificação.** Instalação limpa, tipos, compilação e 67 testes unitários e 53 de navegador passaram, sem casos pulados. Conferimos as capturas, as três paletas, fundos claros e escuros, a navegação por teclado, o fim da câmera sintética e 65 segundos sem requisições por brincadeira nova e em Imitar. Aguardamos o teste presencial e a publicação pelo responsável.

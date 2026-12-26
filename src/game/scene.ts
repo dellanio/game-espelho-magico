@@ -1,3 +1,5 @@
+import { gallery } from './gallery';
+import type { Frame, Round } from './round';
 import type { Hand } from '../core/types';
 import { Imitate, instructions, pawPlacement } from './imitate';
 import { Look } from './look';
@@ -6,14 +8,16 @@ import { BubbleGame, POP_MS, type Bubble } from './bubbles';
 import { bubbleRipples } from './magic';
 
 /** A mão de demonstração usa as proporções da mão de teste, com o indicador no ponteiro. */
-const demoHand = new Path2D(
-  'M .05 2 Q .04 1.8 -.23 1.58 L -.61 .98 C -.74 .72 -.48 .67 -.37 .86 L -.11 1.12 ' +
-    'L -.11 .02 C -.11 -.16 .1 -.16 .11 .01 L .17 .79 L .23 -.07 C .25 -.25 .46 -.24 .46 -.06 ' +
-    'L .47 .79 L .54 .08 C .55 -.1 .76 -.08 .75 .11 L .71 .9 L .85 .44 ' +
-    'C .89 .28 1.08 .34 1.04 .51 L .89 1.47 Q .86 1.68 .67 1.99 Q .34 2.12 .05 2Z',
-);
+let handPath: Path2D;
+const demoHand = () =>
+  (handPath ??= new Path2D(
+    'M .05 2 Q .04 1.8 -.23 1.58 L -.61 .98 C -.74 .72 -.48 .67 -.37 .86 L -.11 1.12 ' +
+      'L -.11 .02 C -.11 -.16 .1 -.16 .11 .01 L .17 .79 L .23 -.07 C .25 -.25 .46 -.24 .46 -.06 ' +
+      'L .47 .79 L .54 .08 C .55 -.1 .76 -.08 .75 .11 L .71 .9 L .85 .44 ' +
+      'C .89 .28 1.08 .34 1.04 .51 L .89 1.47 Q .86 1.68 .67 1.99 Q .34 2.12 .05 2Z',
+  ));
 
-function drawHand(ctx: CanvasRenderingContext2D, hand: Hand) {
+export function drawHand(ctx: CanvasRenderingContext2D, hand: Hand) {
   const { x, y } = hand.points[8];
   drawPointer(ctx, x, y, hand.size);
 }
@@ -25,11 +29,11 @@ export function drawPointer(ctx: CanvasRenderingContext2D, x: number, y: number,
   ctx.fillStyle = '#ffe1ac';
   ctx.strokeStyle = '#18546a';
   ctx.lineWidth = 0.09;
-  ctx.stroke(demoHand);
-  ctx.fill(demoHand);
+  ctx.stroke(demoHand());
+  ctx.fill(demoHand());
   ctx.strokeStyle = '#fff9e9';
   ctx.lineWidth = 0.055;
-  ctx.stroke(demoHand);
+  ctx.stroke(demoHand());
   ctx.restore();
 }
 
@@ -127,68 +131,57 @@ export function soap(ctx: CanvasRenderingContext2D, bubble: Bubble, age?: number
   ctx.restore();
 }
 
-export function draw(
-  ctx: CanvasRenderingContext2D,
-  game: BubbleGame | Imitate | Look,
-  now: number,
-  reduced: boolean,
-  pointer?: Hand,
-  paws: Hand[] = [],
-) {
+export function draw(round: Round, frame: Frame) {
+  const { ctx } = frame;
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  if (game instanceof Look) {
-    const { x, y, radius } = game.target;
-    const dir = game.cue === 'left' ? -1 : 1;
-    const scale = Math.min(innerWidth / 700, innerHeight / 460);
-    const cx = innerWidth / 2,
-      cy = innerHeight * 0.58;
-    const angle = Math.atan2(y - cy - 41 * scale, Math.abs(x - cx) - 49 * scale);
-    const age = now - game.since;
-    const t = reduced || game.phase !== 'pointing' ? 1 : ease(age / 650);
-    otter(
-      ctx,
-      cx,
-      cy,
-      dir * scale,
-      0.46 + (angle - 0.46) * t,
-      game.phase === 'happy',
-      true,
-      heartOpacity(age),
-    );
-    if (game.phase !== 'pointing') {
-      ctx.save();
-      if (game.phase === 'visible') ctx.globalAlpha = 0.35 + 0.65 * ease(age / 320);
-      if (game.phase === 'happy') ctx.globalAlpha = 1 - ease(age / 550);
-      treasure(ctx, game.cue === 'left', x, y, radius);
-      ctx.restore();
-    }
-    ctx.canvas.dataset.cue = game.cue;
-    if (pointer) drawHand(ctx, pointer);
-  } else if (game instanceof Imitate) {
-    const scale = Math.min(innerHeight / 470, innerWidth / 330);
-    const x = Math.max(85 * scale, innerWidth * 0.23);
-    // O coração e a seta circular alcançam 142 unidades acima do centro.
-    const controls = Math.max(72, Math.min(112, Math.min(innerWidth, innerHeight) * 0.125));
-    const preferred = innerHeight * (innerHeight > innerWidth * 1.25 ? 0.37 : 0.52);
-    const y = Math.max(preferred, controls + 144 * scale);
-    const happy = game.phase === 'happy';
-    const target = pawPose(game.cue, pose(game, now, reduced));
-    otter(ctx, x, y, scale, target, happy, false, heartOpacity(now - game.since));
-    if (!happy) guide(ctx, game.cue, x, y, scale);
-    if (ctx.canvas.dataset.cue !== game.cue) {
-      ctx.canvas.dataset.cue = game.cue;
-      ctx.canvas.setAttribute('aria-label', 'Imitar. ' + instructions[game.cue]);
-    }
-    if (pointer) drawHand(ctx, pointer);
-    for (const hand of paws) {
-      const placement = pawPlacement(hand, Math.min(innerWidth, innerHeight), reduced);
-      if (placement) paw(ctx, placement.x, placement.y, placement.radius, placement.tilt);
-    }
-  } else {
-    if (pointer) drawHand(ctx, pointer);
-    drawBubble(ctx, game, now, reduced);
+  round.render(frame);
+  ctx.canvas.dataset.phase = round.game.phase;
+  if (round.game.cue) ctx.canvas.dataset.cue = round.game.cue;
+}
+
+export function drawLook(game: Look, { ctx, now, reduced, pointer }: Frame) {
+  const { x, y, radius } = game.target;
+  const dir = game.cue === 'left' ? -1 : 1;
+  const scale = Math.min(innerWidth / 700, innerHeight / 460);
+  const cx = innerWidth / 2,
+    cy = innerHeight * 0.58;
+  const angle = Math.atan2(y - cy - 41 * scale, Math.abs(x - cx) - 49 * scale);
+  const age = now - game.since;
+  const t = reduced || game.phase !== 'pointing' ? 1 : ease(age / 650);
+  otter(ctx, cx, cy, dir * scale, 0.46 + (angle - 0.46) * t, game.phase === 'happy', true, heartOpacity(age));
+  if (game.phase !== 'pointing') {
+    ctx.save();
+    if (game.phase === 'visible') ctx.globalAlpha = 0.35 + 0.65 * ease(age / 320);
+    if (game.phase === 'happy') ctx.globalAlpha = 1 - ease(age / 550);
+    treasure(ctx, game.cue === 'left', x, y, radius);
+    ctx.restore();
   }
-  ctx.canvas.dataset.phase = game.phase;
+
+  if (pointer) drawHand(ctx, pointer);
+}
+export function drawImitate(game: Imitate, { ctx, now, reduced, pointer, paws }: Frame) {
+  const scale = Math.min(innerHeight / 470, innerWidth / 330);
+  const x = Math.max(85 * scale, innerWidth * 0.23);
+  // O coração e a seta circular alcançam 142 unidades acima do centro.
+  const controls = Math.max(72, Math.min(112, Math.min(innerWidth, innerHeight) * 0.125));
+  const preferred = innerHeight * (innerHeight > innerWidth * 1.25 ? 0.37 : 0.52);
+  const y = Math.max(preferred, controls + 144 * scale);
+  const happy = game.phase === 'happy';
+  const target = pawPose(game.cue, pose(game, now, reduced));
+  otter(ctx, x, y, scale, target, happy, false, heartOpacity(now - game.since));
+  if (!happy) guide(ctx, game.cue, x, y, scale);
+  if (ctx.canvas.dataset.cue !== game.cue) {
+    ctx.canvas.setAttribute('aria-label', 'Imitar. ' + instructions[game.cue]);
+  }
+  if (pointer) drawHand(ctx, pointer);
+  for (const hand of paws) {
+    const placement = pawPlacement(hand, Math.min(innerWidth, innerHeight), reduced);
+    if (placement) paw(ctx, placement.x, placement.y, placement.radius, placement.tilt);
+  }
+}
+export function drawBubbles(game: BubbleGame, { ctx, now, reduced, pointer }: Frame) {
+  if (pointer) drawHand(ctx, pointer);
+  drawBubble(ctx, game, now, reduced);
 }
 
 export function illustration(mode: string) {
@@ -196,7 +189,8 @@ export function illustration(mode: string) {
   tile.width = 320;
   tile.height = 232;
   const c = tile.getContext('2d')!;
-  if (mode === 'bye') {
+  if (gallery[mode]) gallery[mode].card(c);
+  else if (mode === 'bye') {
     otter(c, 147, 131, 0.96, -1.08, true);
   } else if (mode === 'olhar') {
     treasure(c, true, 111, 94, 113);

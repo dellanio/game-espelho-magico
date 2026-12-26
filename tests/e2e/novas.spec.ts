@@ -1,0 +1,195 @@
+import { test, expect, type Page } from '@playwright/test';
+import { fakeHand } from '../../src/dev/fakeHand';
+const games = ['nevoa'];
+const scene = (p: Page) => p.locator('.scene canvas');
+const phase = async (p: Page, name: string) =>
+  expect(scene(p)).toHaveAttribute('data-phase', name, { timeout: 1500 });
+async function press(p: Page, id: string) {
+  await p.locator('#' + id).focus();
+  await p.keyboard.press('Enter');
+}
+async function tick(p: Page, ms: number) {
+  await p.clock.fastForward(ms);
+  await p.clock.runFor(64);
+}
+async function fakeTracker(p: Page) {
+  await p.addInitScript(() => {
+    class Points {
+      onmessage?: (event: MessageEvent) => void;
+      constructor() {
+        window.addEventListener('points', () => this.send(performance.now()));
+      }
+      send(time: number) {
+        const v = document.querySelector('video')!;
+        const scale = Math.max(innerWidth / v.videoWidth, innerHeight / v.videoHeight);
+        const points = JSON.parse(document.body.dataset.points || '[]') as { x: number; y: number }[];
+        const hands = points.length
+          ? [
+              {
+                side: 'right',
+                landmarks: points.map(({ x, y }) => ({
+                  x: 0.5 - (x - innerWidth / 2) / (v.videoWidth * scale),
+                  y: 0.5 + (y - innerHeight / 2) / (v.videoHeight * scale),
+                  z: 0,
+                })),
+              },
+            ]
+          : [];
+        this.onmessage?.(new MessageEvent('message', { data: { type: 'result', hands, time } }));
+      }
+      postMessage(m: { type: string; bitmap?: ImageBitmap; time: number }) {
+        m.bitmap?.close();
+        queueMicrotask(() =>
+          m.type === 'init'
+            ? this.onmessage?.(new MessageEvent('message', { data: { type: 'ready' } }))
+            : this.send(m.time),
+        );
+      }
+      terminate() {
+        this.onmessage = undefined;
+      }
+    }
+    window.Worker = Points as unknown as typeof Worker;
+  });
+}
+for (const mode of games)
+  for (const variant of ['normal', 'lagoon', 'mist', 'lilac', 'camera']) {
+    test(mode + ' até o fim ' + variant, async ({ page: p }) => {
+      const camera = variant === 'camera',
+        slow = !camera && variant !== 'normal';
+      const stamp = Date.parse('2026-12-26T12:00:00Z');
+      await p.clock.install({ time: new Date(stamp) });
+      if (camera) await fakeTracker(p);
+      else
+        await p.addInitScript(() => {
+          navigator.mediaDevices.getUserMedia = () => {
+            document.body.dataset.requested = 'yes';
+            throw Error();
+          };
+        });
+      await p.goto(camera ? '/' : '/?simulado');
+      await p.locator('input[value=bolhas]').focus();
+      for (let i = 0; i < 3 + games.indexOf(mode); i++) await p.keyboard.press('ArrowRight');
+      await expect(p.locator('#mirror canvas')).toHaveAttribute('data-preview', mode, { timeout: 1000 });
+      await press(p, 'settings');
+      if (slow) {
+        await p.locator('#reduce').focus();
+        await p.keyboard.press('Space');
+        for (const [id, n] of [
+          ['colors', ['lagoon', 'mist', 'lilac'].indexOf(variant)],
+          ['pace', 1],
+        ] as const) {
+          await p.locator('#' + id).focus();
+          for (let i = 0; i < n; i++) await p.keyboard.press('ArrowDown');
+        }
+      }
+      await p.locator('.done').focus();
+      await p.keyboard.press('Enter');
+      await expect(p.locator('body')).toHaveAttribute('data-palette', slow ? variant : 'lagoon');
+      await press(p, 'start');
+      await expect(p.locator('body')).toHaveAttribute('data-state', 'playing');
+      await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + 250));
+      const wait = async (ms: number) => {
+        if (camera) await p.evaluate(() => window.dispatchEvent(new Event('points')));
+        await tick(p, Math.ceil(ms / (slow ? 0.65 : 1)));
+      };
+      if (camera) await wait(920);
+      const move = async (x: number, y: number) => {
+        if (camera) {
+          await p.clock.runFor(48);
+          await p.evaluate(
+            (points) => {
+              document.body.dataset.points = JSON.stringify(points);
+              window.dispatchEvent(new Event('points'));
+            },
+            fakeHand({ x, y, size: 88 }).points,
+          );
+        } else await p.mouse.move(x, y);
+      };
+      if (!camera) {
+        await press(p, 'sound');
+        await press(p, 'pause');
+        await tick(p, 45000);
+        await press(p, 'action');
+        await press(p, 'sound');
+        await press(p, 'repeat');
+        await wait(850);
+      }
+      if (mode === 'nevoa') {
+        for (const [i, cue] of ['peixe', 'tartaruga', 'cavalo-marinho', 'caranguejo'].entries()) {
+          await phase(p, 'ready');
+          await expect(scene(p)).toHaveAttribute('data-cue', cue);
+          const x = [640, 410, 870, 640][i];
+          for (let dx = -180; dx <= 180; dx += 60) await move(x + dx, 400);
+          await wait(100);
+          await phase(p, 'found');
+          if (!camera && i === 0) {
+            await press(p, 'advance');
+            await wait(70);
+          } else await wait(4600);
+          await phase(p, 'leaving');
+          await wait(610);
+          if (i < 3) await wait(810);
+        }
+      }
+      await phase(p, 'farewell');
+      await expect(p.locator('#guide')).toBeHidden();
+      if (!camera) {
+        await press(p, 'pause');
+        await tick(p, 20000);
+        await press(p, 'action');
+      }
+      await wait(5010);
+      await expect(p.locator('body')).toHaveAttribute('data-state', 'ended', { timeout: 1500 });
+      await expect(p.locator('video')).toHaveJSProperty('srcObject', null);
+      if (!camera) {
+        await press(p, 'again');
+        await wait(100);
+        await expect(p.locator('body')).toHaveAttribute('data-state', 'playing');
+        expect(await p.locator('body').getAttribute('data-requested')).toBeNull();
+      }
+    });
+  }
+test('Névoa com toque', async ({ browser }) => {
+  const p = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 720 } });
+  await p.goto('/?simulado');
+  await p.locator('[value=nevoa]').tap();
+  await p.locator('#start').tap();
+  await phase(p, 'ready');
+  for (const x of [540, 620, 720]) await p.touchscreen.tap(x, 400);
+  await phase(p, 'found');
+  await p.close();
+});
+test('sessões novas com MediaPipe local e vídeo sintético por mais de um minuto', async ({ browser }) => {
+  test.setTimeout(180000);
+  await Promise.all(
+    games.map(async (mode) => {
+      const context = await browser.newContext();
+      try {
+        const p = await context.newPage(),
+          requests: string[] = [];
+        let running = false;
+        const forbidden = (url: string) => running || !url.startsWith('http://localhost:4175/');
+        context.on('request', (r) => {
+          if (forbidden(r.url())) requests.push(r.resourceType());
+        });
+        p.on('websocket', () => requests.push('socket'));
+        await context.route('**/*', (route) =>
+          forbidden(route.request().url()) ? route.abort() : route.continue(),
+        );
+        await p.goto('/');
+        await p.locator('input[value=' + mode + ']').check();
+        await press(p, 'start');
+        await expect(p.locator('body')).toHaveAttribute('data-state', 'playing', { timeout: 45000 });
+        running = true;
+        await p.waitForTimeout(65000);
+        await expect(p.locator('body')).toHaveAttribute('data-state', 'playing');
+        expect(requests, mode).toEqual([]);
+        await press(p, 'stop');
+        await expect(p.locator('video')).toHaveJSProperty('srcObject', null);
+      } finally {
+        await context.close();
+      }
+    }),
+  );
+});

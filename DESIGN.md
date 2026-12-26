@@ -15,3 +15,9 @@ Uma demonstração de cada vez. Desacelerar ao alcançar a pose. Sem repetição
 A pata da lontra e as patinhas sobre as mãos têm o mesmo desenho, com quatro dedos, uma almofada castanha e bordas em marfim e marrom. A posição de cada patinha segue a palma espelhada. A escala acompanha o tamanho da mão, com limite para preservar a visão da cena. O adulto pode ocultar o desenho. Em telas estreitas, a lontra fica mais acima para deixar espaço para o toque abaixo dela.
 
 Uma seta dourada junto da lontrinha lembra a direção mesmo depois que a demonstração termina. O coração substitui a seta durante o sorriso. A roda e o aceno aceitam os dois sentidos. A redução de movimento troca a animação por poses fixas e mantém a patinha sobre a mão sem rotação.
+
+## Cartões e Névoa
+
+O jardim mantém o espelho à esquerda ou acima. Use quatro cartões por fileira na grade ampla, com a segunda fileira centralizada. Na faixa estreita, exiba cartões inteiros entre setas de 44 px. Preserve o contorno de seleção e o foco. A paleta Brisa usa o valor interno mist.
+
+A [névoa](docs/previas/nevoa/convite.jpg) tem fundo pérola e borda azul. O vulto segue o próprio desenho. Uma abertura nos olhos convida ao gesto. A limpeza tem borda suavizada e acompanha a mão. A trilha desaparece quando disputa espaço com os controles. Na despedida, os quatro adesivos ficam lado a lado.
