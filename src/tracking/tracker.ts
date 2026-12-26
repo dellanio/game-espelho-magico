@@ -10,7 +10,7 @@ export interface TrackerResult {
 export class HandTracker {
   onResult: (result: TrackerResult) => void = () => {};
   onReady: () => void = () => {};
-  /** Só é chamado quando nem a placa de vídeo nem o processador deram conta. */
+  /** Não reiniciar um modelo durante a partida. */
   onError: (message: string) => void = () => {};
   /** Tempo entre a chegada do quadro à página e o resultado, em ms. */
   latency = 0;
@@ -19,6 +19,8 @@ export class HandTracker {
   delegate: Delegate = 'GPU';
 
   private worker: Worker;
+  private stopped = false;
+  private frameId: number;
   private ready = false;
   private busy = false;
   private freshSince: number | undefined;
@@ -26,21 +28,36 @@ export class HandTracker {
   private captured: number | undefined;
   private sentCaptured: number | undefined;
 
-  constructor(private readonly video: HTMLVideoElement) {
+  constructor(private readonly video: HTMLVideoElement, delegate: Delegate = 'GPU') {
+    this.delegate = delegate;
+    if (!video.requestVideoFrameCallback) throw new Error('Vídeo incompatível');
     this.worker = this.startWorker();
     const onFrame = (_now: number, metadata: VideoFrameCallbackMetadata) => {
+      if (this.stopped) return;
       this.freshSince = performance.now();
       this.captured = metadata.captureTime;
       void this.pump();
-      video.requestVideoFrameCallback(onFrame);
+      this.frameId = video.requestVideoFrameCallback(onFrame);
     };
-    video.requestVideoFrameCallback(onFrame);
+    this.frameId = video.requestVideoFrameCallback(onFrame);
+  }
+
+  stop(): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.ready = false;
+    this.video.cancelVideoFrameCallback(this.frameId);
+    this.worker.terminate();
   }
 
   private startWorker(): Worker {
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }: MessageEvent<FromWorker>) => this.receive(data);
-    worker.onerror = (event) => this.fail(event.message || 'O worker parou.');
+    worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+      if (this.worker === worker && !this.stopped) this.receive(data);
+    };
+    worker.onerror = (event) => {
+      if (this.worker === worker && !this.stopped) this.fail(event.message || 'O worker parou.');
+    };
     const baseUrl = new URL('mediapipe', document.baseURI).href;
     worker.postMessage({ type: 'init', baseUrl, delegate: this.delegate } satisfies ToWorker);
     return worker;
@@ -58,6 +75,10 @@ export class HandTracker {
     try {
       const width = Math.min(CONFIG.tracking.inputWidth, this.video.videoWidth);
       const bitmap = await createImageBitmap(this.video, { resizeWidth: width, resizeQuality: 'low' });
+      if (this.stopped || worker !== this.worker) {
+        bitmap.close();
+        return;
+      }
       worker.postMessage({ type: 'frame', bitmap, time } satisfies ToWorker, [bitmap]);
     } catch {
       // A câmera pode ter sido trocada entre o aviso e a cópia; o próximo quadro resolve.
@@ -84,13 +105,13 @@ export class HandTracker {
 
   /** O MediaPipe só inicia uma vez por worker, então trocar para o processador exige um worker novo. */
   private fail(message: string): void {
-    this.worker.terminate();
-    this.ready = this.busy = false;
-    if (this.delegate === 'CPU') {
+    if (this.ready || this.delegate === 'CPU') {
+      this.stop();
       this.onError(message);
       return;
     }
-    console.warn('Reconhecimento das mãos passou para o processador:', message);
+    this.worker.terminate();
+    this.busy = false;
     this.delegate = 'CPU';
     this.worker = this.startWorker();
   }
