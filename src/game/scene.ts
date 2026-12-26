@@ -1,6 +1,7 @@
 import type { Hand } from '../core/types';
 import { Imitate } from './imitate';
-import { otter, pose } from './otter';
+import { Look } from './look';
+import { otter, pose, ease, treasure } from './otter';
 import { BubbleGame } from './bubbles';
 
 /** A mão de demonstração usa as proporções da mão de teste, com o indicador no ponteiro. */
@@ -79,13 +80,32 @@ function drawBubble(ctx: CanvasRenderingContext2D, game: BubbleGame, now: number
 
 export function draw(
   ctx: CanvasRenderingContext2D,
-  game: BubbleGame | Imitate,
+  game: BubbleGame | Imitate | Look,
   now: number,
   reduced: boolean,
   pointer?: Hand,
 ) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  if (game instanceof Imitate) {
+  if (game instanceof Look) {
+    const { x, y, radius } = game.target;
+    const dir = game.cue === 'left' ? -1 : 1;
+    const scale = Math.min(innerWidth / 700, innerHeight / 460);
+    const cx = innerWidth / 2,
+      cy = innerHeight * 0.58;
+    const angle = Math.atan2(y - cy - 41 * scale, Math.abs(x - cx) - 49 * scale);
+    const age = now - game.since;
+    const t = reduced || game.phase !== 'pointing' ? 1 : ease(age / 650);
+    otter(ctx, cx, cy, dir * scale, 0.46 + (angle - 0.46) * t, game.phase === 'happy', true);
+    if (game.phase !== 'pointing') {
+      ctx.save();
+      if (game.phase === 'visible') ctx.globalAlpha = 0.35 + 0.65 * ease(age / 320);
+      if (game.phase === 'happy') ctx.globalAlpha = 1 - ease(age / 550);
+      treasure(ctx, game.cue === 'left', x, y, radius);
+      ctx.restore();
+    }
+    ctx.canvas.dataset.cue = game.cue;
+    if (pointer) drawHand(ctx, pointer);
+  } else if (game instanceof Imitate) {
     const scale = Math.min(innerHeight / 470, innerWidth / 330);
     const x = Math.max(85 * scale, innerWidth * 0.23);
     otter(ctx, x, innerHeight * 0.52, scale, pose(game, now, reduced), game.phase === 'happy');
@@ -103,7 +123,10 @@ export function illustration(mode: string) {
   tile.width = 320;
   tile.height = 232;
   const c = tile.getContext('2d')!;
-  if (mode === 'imitar') {
+  if (mode === 'olhar') {
+    treasure(c, true, 122, 123, 117);
+    treasure(c, false, 230, 146, 77);
+  } else if (mode === 'imitar') {
     otter(c, 141, 110, 1.16, -1.12, false);
   } else {
     const soap = new BubbleGame({ width: 320, height: 232 });
