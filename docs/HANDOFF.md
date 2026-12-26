@@ -87,3 +87,15 @@ Encoste na estrela ou na concha e leve até a cesta com a mesma figura. A mão p
 - A primeira suíte de navegador passou em 58 casos e revelou o botão de simulação parcialmente fora da tela de 768 × 1024. Reduzimos o espelho no retrato com duas fileiras e acomodamos também a altura de 480 px. A repetição focada passou nos dois casos.
 
 **Verificação.** Instalação limpa, tipos, compilação e 76 testes unitários e 59 de navegador passaram, sem casos pulados. Conferimos as capturas, as três paletas, fundos claros e escuros, a navegação por teclado, o fim da câmera sintética e 65 segundos sem requisições por brincadeira nova e em Imitar. Aguardamos o teste presencial e a publicação pelo responsável.
+
+## 10 · Sons no ar
+
+Toque no caracol, na concha e na flor para ouvir três notas. Em silêncio, a luz mostra qual disco respondeu. Veja o [roteiro](testes/fase-10.md).
+
+### Premissas
+
+- A área de toque tem diâmetro de 26% do menor lado. O posicionamento reserva também o espaço do anel. A simulação segue o centro da palma.
+- Só entram na espera notas de contatos distintos que continuem presentes. A revisão independente levou a testes para outra mão em um disco ocupado, descarte de notas na troca de som e resposta de luz até para toques menores que um quadro.
+- A duração do painel encerra a sessão sem uma despedida própria. A verificação do ganho é digital. Só a escuta no equipamento usado pela família confirma conforto.
+
+**Verificação.** Instalação limpa, tipos, compilação e 84 testes unitários e 64 de navegador passaram, sem casos pulados. Conferimos as capturas, as três paletas, fundos claros e escuros, a navegação por teclado, o fim da câmera sintética e 65 segundos sem requisições por brincadeira nova e em Imitar. Aguardamos o teste presencial e a publicação pelo responsável.

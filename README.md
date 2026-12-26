@@ -13,6 +13,7 @@ Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A crian�
 - **Olhar junto** — acompanhe a pata da lontrinha. Um peixe ou uma estrela aparece no lado indicado. O toque é opcional. O jogo não mede o olhar.
 - **[Névoa](docs/testes/fase-8.md)** — passe a mão pela névoa para encontrar quatro bichinhos. Ao final, eles aparecem juntos.
 - **[Cesta](docs/testes/fase-9.md)** — encoste na estrela ou na concha e leve até a cesta com a mesma figura. A mão pode ficar aberta ou fechada.
+- **[Sons no ar](docs/testes/fase-10.md)** — toque no caracol, na concha e na flor para ouvir três notas. Em silêncio, a luz mostra qual disco respondeu.
 
 ## Jogar com um adulto
 
