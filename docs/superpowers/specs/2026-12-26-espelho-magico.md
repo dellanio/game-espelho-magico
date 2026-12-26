@@ -55,6 +55,8 @@ Aplicar a [skill de acessibilidade sensorial infantil](../../../.claude/skills/a
 
 ## 4. Fases e critérios de aceite
 
+As fases 1 a 5 abaixo já estão na `main`. Depois delas vieram o [jardim](2026-12-26-espelho-encantado.md) (fase 6) e a ampliação de Imitar (fase 7). As próximas são quatro brincadeiras, com [regras comuns](2026-12-26-novas-brincadeiras.md) e especificação própria: [Névoa](2026-12-26-nevoa.md) (8), [Cesta](2026-12-26-cesta.md) (9), [Sons no ar](2026-12-26-sons-no-ar.md) (10) e [Minha vez, sua vez](2026-12-26-minha-vez-sua-vez.md) (11).
+
 ### 1 · Bolhas
 
 **Objetivo.** A criança percebe que o toque dela causa uma mudança imediata e repetível. O movimento da mão é suficiente.
