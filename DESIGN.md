@@ -25,3 +25,7 @@ A [névoa](docs/previas/nevoa/convite.jpg) tem fundo pérola e borda azul. O vul
 ## Cesta
 
 A cesta baixa de palha tem uma placa clara com três contornos. Cada entrega preenche um deles. A estrela reaproveita a de Olhar junto. A concha violeta tem cinco gomos. O formato distingue as duas mesmo na paleta Brisa. A borda da frente cobre a entrada do objeto e uma pequena mudança de luminosidade indica o lugar correspondente depois de uma volta.
+
+## Sons no ar
+
+Três discos creme ficam ao redor da criança. A espiral turquesa do caracol, o leque da concha e as cinco pétalas da flor distinguem as áreas sem depender da cor. Cada toque clareia um disco e abre um único anel. A redução de movimento retira o anel. No espelho, a mão demonstra dois contatos sem áudio.
