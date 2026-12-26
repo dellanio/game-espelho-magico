@@ -62,6 +62,51 @@ for (const choice of choices) {
   choice.onchange = () => mirror.select(choice.value);
   if (choice.checked) mirror.select(choice.value);
 }
+const row = element('.choices'),
+  prev = element('#prev'),
+  next = element('#next');
+function arrows() {
+  prev.style.visibility = row.scrollLeft > 1 ? 'visible' : 'hidden';
+  next.style.visibility = row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? 'visible' : 'hidden';
+}
+function reveal() {
+  const selected = element<HTMLInputElement>('.choices :checked');
+  const card = selected.parentElement!.getBoundingClientRect();
+  const strip = row.getBoundingClientRect();
+  if (card.left < strip.left || card.right > strip.right)
+    selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  arrows();
+}
+row.addEventListener('change', reveal);
+row.addEventListener('scroll', arrows);
+row.addEventListener('scrollend', () => {
+  const bounds = row.getBoundingClientRect();
+  const selected = element('.choices :checked').getBoundingClientRect();
+  if (selected.right < bounds.left + 2 || selected.left > bounds.right - 2) {
+    const visible = Array.from(choices).filter((c) => {
+      const x = c.getBoundingClientRect();
+      return x.left >= bounds.left - 1 && x.right <= bounds.right + 1;
+    });
+    (selected.left < bounds.left ? visible[0] : visible.at(-1))?.click();
+  }
+});
+new ResizeObserver(reveal).observe(row);
+for (const [button, step] of [
+  [prev, -1],
+  [next, 1],
+] as const)
+  button.onclick = () => {
+    const edge = row.getBoundingClientRect();
+    const target = (step === 1 ? Array.from(choices) : Array.from(choices).reverse()).find((c) =>
+      step === 1
+        ? c.getBoundingClientRect().right > edge.right + 1
+        : c.getBoundingClientRect().left < edge.left - 1,
+    );
+    if (target) {
+      target.click();
+      target.focus({ preventScroll: true });
+    }
+  };
 let hands: Hand[] = [];
 let lastHandsAt = 0;
 let camera: Camera | undefined;
@@ -88,6 +133,7 @@ function show(next: State, problem?: CameraProblem) {
   element('.scene').hidden = !playing;
   pause.hidden = element('#stop').hidden = !playing;
   element('#guide').hidden = !playing || !round.controls;
+  element('#again').hidden = state !== 'ended';
   farewell.hidden = state !== 'ended';
   element('#change').hidden = state !== 'paused';
   element('#mode').hidden = !playing || !simulation.checked;
@@ -217,7 +263,7 @@ async function openCamera(current: HandTracker) {
 }
 
 function begin() {
-  if (state === 'home') {
+  if (state === 'home' || state === 'ended') {
     session = new Session();
     session.configure(Number(duration.value));
     delete canvas.dataset.cue;
@@ -371,7 +417,7 @@ dialog.onclose = () => {
   if (state === 'paused' || state === 'error') session.configure(Number(duration.value));
   settings.focus();
 };
-start.onclick = begin;
+element('#again').onclick = start.onclick = begin;
 element('#change').onclick = () => show('home');
 element('#repeat').onclick = () => {
   round.game.repeat?.(time());

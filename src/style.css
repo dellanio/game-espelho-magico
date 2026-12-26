@@ -516,3 +516,42 @@ input[type='range'] {
     min-height: 56px;
   }
 }
+
+.decisions {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+#again {
+  color: #00665f;
+  margin: 12px 0 0;
+}
+body[data-state='ended'] .exits {
+  display: none;
+}
+@media (max-height: 650px) {
+  body[data-state='ended'] .panel {
+    padding: 15px;
+  }
+  body[data-state='ended'] #action {
+    font-size: 21px;
+    margin-top: 12px;
+    padding: 8px 18px;
+  }
+  #farewell {
+    max-width: 21dvh;
+  }
+  #again {
+    font-size: 20px;
+    margin-top: 8px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .decisions {
+    flex-direction: row;
+    gap: 12px;
+  }
+  body[data-state='ended'] .panel {
+    width: min(94vw, 500px);
+  }
+}

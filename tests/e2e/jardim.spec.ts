@@ -120,7 +120,13 @@ for (const [width, height] of [
             '#title,#mirror,.choices label,#start,.privacy,#quick-demo,#sound,#settings',
           ),
         );
-        const boxes = elements.map((node) => node.getBoundingClientRect());
+        const strip = document.querySelector('.choices')!.getBoundingClientRect();
+        const boxes = elements
+          .filter((node) => {
+            const b = node.getBoundingClientRect();
+            return !node.matches('.choices label') || (b.right > strip.left && b.left < strip.right);
+          })
+          .map((node) => node.getBoundingClientRect());
         return boxes.some((a, i) =>
           boxes
             .slice(i + 1)
