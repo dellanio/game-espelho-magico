@@ -2,6 +2,8 @@ import type { Hand } from '../core/types';
 import { touches } from './bubbles';
 import { fit, free, Gate, type View, type Box } from './space';
 
+export const revealMs = 600;
+const observeMs = 2000;
 export const animals = ['peixe', 'tartaruga', 'cavalo-marinho', 'caranguejo'] as const;
 export type Animal = (typeof animals)[number];
 export const cols = 64,
@@ -175,7 +177,7 @@ export class Fog {
         this.advance(t);
         return 'nevoa';
       }
-    } else if (this.phase === 'found' && age >= 4600) this.advance(t);
+    } else if (this.phase === 'found' && age >= revealMs + observeMs) this.advance(t);
     else if (this.phase === 'leaving' && age >= 600) {
       if (this.index < 3) {
         this.index++;

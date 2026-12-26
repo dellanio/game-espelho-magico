@@ -1,3 +1,7 @@
+import { windows } from '../unit/windows';
+import { fakeHand } from '../../src/dev/fakeHand';
+import { free } from '../../src/game/space';
+import { BubbleGame } from '../../src/game/bubbles';
 import { test, expect, type Page } from '@playwright/test';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -21,7 +25,7 @@ test('simulação completa, sem câmera ou acesso de rede durante o jogo', async
   await bubble(page, 'popping');
   await bubble(page, 'waiting');
   await bubble(page, 'ready');
-  await page.mouse.move(384, 396);
+  await page.mouse.move(230, 166);
   await bubble(page, 'popping');
   await button(page, 'Silenciar').click();
   await button(page, 'Pausar').click();
@@ -251,4 +255,60 @@ test('dá para tocar no mesmo lugar depois de pausar e retomar a simulação', a
   await button(page, 'Continuar').click();
   await page.mouse.move(640, 396);
   await expect(page.locator('canvas')).toHaveAttribute('data-phase', 'popping', { timeout: 1000 });
+});
+
+test('uma volta toca as nove regiões com o dedo, sem acionar nenhum botão', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 720 } });
+  try {
+    const stamp = Date.parse('2026-12-26T12:00:00Z');
+    await page.clock.install({ time: new Date(stamp) });
+    await page.goto('/?simulado');
+    await page.clock.pauseAt(new Date(stamp + 5000));
+    await button(page, 'Jogar').tap();
+    for (const [x, y] of [
+      [640, 396], [230, 166], [640, 137], [1050, 166], [1100, 360],
+      [1050, 569], [640, 590], [230, 569], [180, 360],
+    ]) {
+      await page.touchscreen.tap(x, y);
+      await page.clock.runFor(64);
+      await bubble(page, 'popping');
+      await page.clock.fastForward(900);
+      await page.clock.runFor(64);
+      await bubble(page, 'ready');
+    }
+    await state(page, 'playing');
+  } finally {
+    await page.close();
+  }
+});
+
+test('a bolha inteira cabe nos nove setores com o rótulo real e o aviso de fim', async ({ page }) => {
+  await page.goto('/?simulado');
+  await button(page, 'Jogar').click();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of windows) {
+    await page.setViewportSize({ width, height });
+    const blocked = await page.evaluate(() => {
+      const moon = document.querySelector<HTMLElement>('#goodbye')!;
+      moon.hidden = false;
+      const rects = ['pause', 'stop', 'settings', 'sound', 'mode', 'goodbye'].map((id) =>
+        document.getElementById(id)!.getBoundingClientRect().toJSON(),
+      );
+      moon.hidden = true;
+      return rects;
+    });
+    const view = { width, height, blocked };
+    const g = new BubbleGame(view);
+    const sectors = new Set<string>();
+    for (let i = 0; i < 9; i++) {
+      const { x, y, radius } = g.bubble;
+      expect(free(view, { x, y, w: radius * 2, h: radius * 2 })).toBe(true);
+      expect(radius).toBeGreaterThanOrEqual(22);
+      sectors.add([Math.floor(3 * x / width), Math.floor(3 * y / height)].join());
+      g.step(i * 1000, [fakeHand({ x, y, size: 55 })]);
+      g.releasePointer();
+      g.step(i * 1000 + 900, []);
+    }
+    expect(sectors.size, width + 'x' + height).toBe(9);
+  }
 });

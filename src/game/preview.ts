@@ -1,6 +1,6 @@
 import { gallery } from './gallery';
 import { previewFrame } from './magic';
-import { ease, otter, treasure } from './otter';
+import { ease, otter } from './otter';
 import { drawPointer, soap } from './scene';
 
 type Brush = CanvasRenderingContext2D;
@@ -20,12 +20,6 @@ function reflection(ctx: Brush, mode: string, elapsed: number, still: boolean) {
   const float = pose.drift;
   if (mode === 'imitar') {
     otter(ctx, 164, 203, 1.36, pose.paw, false);
-  } else if (mode === 'olhar') {
-    otter(ctx, 142, 259, 1.04, pose.point, false, true);
-    ctx.save();
-    ctx.globalAlpha = pose.star;
-    treasure(ctx, false, 290, 105 + float * 4, 65);
-    ctx.restore();
   } else {
     const bubbles = [
       [93, 120, 31],

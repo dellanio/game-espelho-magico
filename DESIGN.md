@@ -24,7 +24,7 @@ A [névoa](docs/previas/nevoa/convite.jpg) tem fundo pérola e borda azul. O vul
 
 ## Cesta
 
-A cesta baixa de palha tem uma placa clara com três contornos. Cada entrega preenche um deles. A estrela reaproveita a de Olhar junto. A concha violeta tem cinco gomos. O formato distingue as duas mesmo na paleta Brisa. A borda da frente cobre a entrada do objeto e uma pequena mudança de luminosidade indica o lugar correspondente depois de uma volta.
+A cesta baixa de palha tem uma placa clara com três contornos. Cada entrega preenche um deles. A estrela dourada tem cinco pontas arredondadas. A concha violeta tem cinco gomos. O formato distingue as duas mesmo na paleta Brisa. A borda da frente cobre a entrada do objeto e uma pequena mudança de luminosidade indica o lugar correspondente depois de uma volta.
 
 ## Sons no ar
 
@@ -33,3 +33,9 @@ Três discos creme ficam ao redor da criança. A espiral turquesa do caracol, o 
 ## Minha vez, sua vez
 
 O último cartão mostra **Minha vez** e tem o nome acessível **Minha vez, sua vez**. A indicação para o adulto fica perto de Jogar ou na pausa nas janelas pequenas. O barco se completa na ordem do casco à lontrinha. Um anel dourado estável marca a peça da vez e um círculo tracejado suave indica o próximo lado. A troca usa opacidade. Sem movimento reduzido, a lontrinha acena ao chegar e o barco balança durante a despedida.
+
+## Encaixe
+
+O [cartão](docs/previas/vitrine.webp) reúne os três brinquedos. O espelho demonstra uma entrega silenciosa. Os encaixes de cima lembram cavidades com borda dupla e costura interna. As peças de baixo são um quadrado turquesa, um triângulo dourado e um círculo coral. A silhueta guia a escolha em qualquer paleta.
+
+A peça e seu destino recebem uma borda dourada durante a escolha. A mão desenhada fica atrás das formas. Ao encaixar, a peça sorri e permanece no lugar. Com movimento reduzido, o sorriso aparece sem mudança de escala. A despedida mantém o conjunto montado.

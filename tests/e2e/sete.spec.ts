@@ -28,7 +28,7 @@ test('sete brincadeiras seguidas pela pausa em simulação, sem câmera e sem er
   for (const [mode, result] of [
     ['bolhas', 'popping'],
     ['imitar', 'happy'],
-    ['olhar', 'happy'],
+    ['encaixe', 'placed'],
     ['nevoa', 'found'],
     ['cesta', 'delivering'],
     ['sons', 'sounding'],
@@ -42,7 +42,10 @@ test('sete brincadeiras seguidas pela pausa em simulação, sem câmera e sem er
       await page.mouse.move(800, 460);
       await page.mouse.move(800, 320, { steps: 5 });
     }
-    if (mode === 'olhar') await page.mouse.move(230, 288);
+    if (mode === 'encaixe') {
+      await page.mouse.click(366, 504);
+      await page.mouse.click(640, 245);
+    }
     if (mode === 'nevoa') {
       await page.mouse.move(450, 404);
       await page.mouse.move(825, 404, { steps: 6 });

@@ -1,4 +1,4 @@
-import { animals, cols, rows, type Fog } from './fog';
+import { animals, cols, rows, revealMs, type Fog } from './fog';
 import { animal, type Brush } from './animals';
 import { ease, shading } from './otter';
 import { drawHand, drawPointer } from './scene';
@@ -85,7 +85,7 @@ export function drawFog(g: Fog, { ctx: c, now, pointer }: Frame) {
       g.phase === 'arriving' ? ease(age / 800) : g.phase === 'leaving' ? 1 - ease(age / 600) : 1;
     animal(c, g.cue, x, y, (w * 38) / 64);
     if (g.phase !== 'leaving') {
-      if (g.phase === 'found') c.globalAlpha *= 1 - ease(age / 600);
+      if (g.phase === 'found') c.globalAlpha *= 1 - ease(age / revealMs);
       if (c.globalAlpha) c.drawImage(mist(g), x - w / 2, y - h / 2, w, h);
     }
   }

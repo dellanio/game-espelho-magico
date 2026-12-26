@@ -135,7 +135,6 @@ export function otter(
   scale: number,
   armPose: number | ReturnType<typeof pawPose>,
   happy: boolean,
-  pointing = false,
   heart = 1,
 ) {
   c.save();
@@ -180,7 +179,6 @@ export function otter(
     oval(c, 43, -1, 11, 6, '#ffad8b');
     if (happy) paint(c, 'M21 -13Q30 -28 39 -13', '', 4.8);
     else {
-      if (pointing) c.translate(s * 6, -2);
       oval(c, 30, -16, 8, 10, ink);
       oval(c, 28, -20, 3, 3, '#fff');
       oval(c, 33, -12, 1.5, 1.5, '#ffcf99');
@@ -196,27 +194,18 @@ export function otter(
   paint(c, 'M-47 33C-82 47 -53 82 -25 59Q-15 42 -38 43', fur, 3);
   paint(c, 'M-37 62l-3 -6M-31 59l-3 -5', '', 2);
   c.translate(49, 41);
-  if (pointing && typeof armPose === 'number') {
-    c.rotate(armPose);
-    const arm =
-      'M0 -13Q25 -17 52 -17Q55 -36 72 -22L109 -23Q137 -14 112 -2L93 0Q100 17 83 20Q62 28 50 15L0 14Q-13 2 0 -13Z';
-    paint(c, arm, '#ce8143', 9, '#fff9eb');
-    paint(c, arm, shading(c, -26, 20, '#ffb468', '#b35c35'), 3);
-    paint(c, 'M94 0L81 0M91 11L81 10', '', 2.4);
-  } else {
-    const target =
-      typeof armPose === 'number'
-        ? { x: 81 * Math.cos(armPose), y: 81 * Math.sin(armPose), tilt: armPose + Math.PI / 2 }
-        : armPose;
-    c.save();
-    c.rotate(Math.atan2(target.y, target.x));
-    c.scale(Math.hypot(target.x, target.y) / 80, 1);
-    const arm = 'M0 -14Q35 -19 81 -16L81 15Q44 20 0 14Q-14 0 0 -14Z';
-    paint(c, arm, '#be683c', 9, '#fff9eb');
-    paint(c, arm, shading(c, -18, 18, '#fcaf65', '#af512f'), 3);
-    c.restore();
-    paw(c, target.x, target.y, 32, target.tilt);
-  }
+  const target =
+    typeof armPose === 'number'
+      ? { x: 81 * Math.cos(armPose), y: 81 * Math.sin(armPose), tilt: armPose + Math.PI / 2 }
+      : armPose;
+  c.save();
+  c.rotate(Math.atan2(target.y, target.x));
+  c.scale(Math.hypot(target.x, target.y) / 80, 1);
+  const arm = 'M0 -14Q35 -19 81 -16L81 15Q44 20 0 14Q-14 0 0 -14Z';
+  paint(c, arm, '#be683c', 9, '#fff9eb');
+  paint(c, arm, shading(c, -18, 18, '#fcaf65', '#af512f'), 3);
+  c.restore();
+  paw(c, target.x, target.y, 32, target.tilt);
   c.restore();
   if (happy) {
     c.save();

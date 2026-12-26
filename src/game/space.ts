@@ -101,7 +101,7 @@ export class Gate {
 }
 
 /** Projeta o centro na posição livre mais próxima sem encolher o objeto da mão. */
-export function constrain(v: View, b: Box) {
+export function constrain(v: View, b: Box, prefer?: (p: Vec2) => boolean) {
   const dx = b.w / 2 + gap + 0.01,
     dy = b.h / 2 + gap + 0.01;
   const xs = [Math.max(dx, Math.min(v.width - dx, b.x))],
@@ -115,7 +115,9 @@ export function constrain(v: View, b: Box) {
   for (const x of xs)
     for (const y of ys) {
       const p = { ...b, x, y };
-      const delta = (x - b.x) ** 2 + (y - b.y) ** 2;
+      // Se um setor inteiro estiver bloqueado, ainda vale a posição livre mais próxima.
+      const penalty = prefer && !prefer(p) ? v.width ** 2 + v.height ** 2 : 0;
+      const delta = (x - b.x) ** 2 + (y - b.y) ** 2 + penalty;
       if (delta < d && free(v, p)) {
         best = p;
         d = delta;

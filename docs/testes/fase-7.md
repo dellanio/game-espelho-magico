@@ -4,7 +4,8 @@ Em uma cópia limpa com Node 24 e Chrome ou Edge atualizado, execute
 
 ```sh
 git fetch origin
-git switch fase-7-patinhas
+git switch main
+git pull --ff-only origin main
 npm ci
 npm run dev
 ```
@@ -29,6 +30,6 @@ A seta lembra o gesto enquanto a lontrinha espera. Ela sorri e mostra um coraç�
 2. Tire uma das mãos do campo da câmera. Só a patinha correspondente deve desaparecer. Interrompa um aceno pela metade e retire a mão. A volta isolada não deve completar o gesto anterior.
 3. Abra a engrenagem. A câmera deve desligar. Desmarque **Patinhas em Imitar**, aplique e retome. O reconhecimento continua sem o desenho sobre a mão. Confira **Cancelar**, **Restaurar padrões** e a preferência pelo silêncio.
 4. Use **Ritmo lento** e **Reduzir movimento**. Confira as poses fixas em sequência e a seta. Pause e retome no meio de uma roda. O gesto deve recomeçar com uma nova referência. Ao ocultar a aba, a câmera deve desligar e aguardar a retomada.
-5. Pela pausa, escolha **Trocar de brincadeira**. Teste [Bolhas](fase-1.md), [Olhar junto](fase-3.md) e [os controles do adulto](fase-4.md). As patinhas sobre as mãos aparecem só em Imitar. Encerre a sessão e verifique o desligamento da câmera.
+5. Pela pausa, escolha **Trocar de brincadeira**. Teste [Bolhas](fase-1.md), [Encaixe](fase-12.md) e [os controles do adulto](fase-4.md). As patinhas sobre as mãos aparecem só em Imitar. Encerre a sessão e verifique o desligamento da câmera.
 
 Para repetir os testes automáticos, execute `npm test`, `npm run typecheck` e `npm run test:e2e` em outro terminal. Encerre o servidor com Ctrl+C.

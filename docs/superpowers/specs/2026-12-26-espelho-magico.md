@@ -2,6 +2,8 @@
 
 **Especificação do jogo completo · 26/12/2026 · Aprovada**
 
+A [fase 12](2026-12-26-encaixe.md) atualiza o alcance de Bolhas, substitui Olhar junto por Encaixe e encurta o intervalo de Névoa. O texto original abaixo fica como histórico das primeiras fases.
+
 Uma criança de 2 a 10 anos se vê como num espelho. Uma bolha aparece ao alcance da mão. Quando a criança encosta nela, a bolha se desfaz suavemente. A criança pode repetir a descoberta, observar sem tocar ou parar quando quiser. Um adulto acompanha a brincadeira e controla a sessão.
 
 ## 1. Decisões e limites

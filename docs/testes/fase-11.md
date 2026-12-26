@@ -4,7 +4,8 @@ No Windows com Node 24, abra o PowerShell na pasta do projeto e execute
 
 ```powershell
 git fetch origin
-git switch fase-11-minha-vez
+git switch main
+git pull --ff-only origin main
 npm ci
 npm run dev
 ```
@@ -42,4 +43,4 @@ Confira se a luz da câmera apaga na pausa e ao terminar. Repita em silêncio, c
 
 ## Conferência conjunta
 
-Na branch final, use **Trocar de brincadeira** na pausa para percorrer Bolhas, Imitar, Olhar junto, Névoa, Cesta, Sons no ar e Minha vez. Confira também os [cinco movimentos de Imitar](fase-7.md) com as patinhas visíveis e ocultas. A correção da posição entre células da névoa faz parte desta última branch.
+Na branch final, use **Trocar de brincadeira** na pausa para percorrer Bolhas, Imitar, Encaixe, Névoa, Cesta, Sons no ar e Minha vez. Confira também os [cinco movimentos de Imitar](fase-7.md) com as patinhas visíveis e ocultas. A correção da posição entre células da névoa faz parte desta última branch.

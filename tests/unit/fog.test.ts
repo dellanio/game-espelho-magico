@@ -100,20 +100,20 @@ test('espera, repetir, avançar, cinco segundos de despedida e fim', () => {
     g.step(t + 800, []);
     g.advance(t + 800);
     expect(g.phase).toBe('found');
-    g.step(t + 5399, []);
+    g.step(t + 3399, []);
     expect(g.phase).toBe('found');
-    g.step(t + 5400, []);
+    g.step(t + 3400, []);
     expect(g.phase).toBe('leaving');
-    g.advance(t + 5500);
-    g.repeat(t + 5600);
-    g.step(t + 6000, []);
+    g.advance(t + 3500);
+    g.repeat(t + 3600);
+    g.step(t + 4000, []);
   }
   expect(g.phase).toBe('farewell');
   g.advance(26000);
   g.repeat(27000);
-  g.step(29799, []);
+  g.step(27799, []);
   expect(g.finished).toBe(false);
-  g.step(29800, []);
+  g.step(27800, []);
   expect(g.finished).toBe(true);
 });
 test('nas dez janelas cada figura cabe com e sem centralização', () => {
@@ -168,4 +168,19 @@ test('mão parada de 88 px entre as células da malha no cavalo-marinho', () => 
   const h = hand(g.cloud.x + 15.6, g.cloud.y - 66);
   expect(g.step(5000, [h])).toBe(false);
   expect(g.fraction).toBeLessThan(0.6);
+});
+
+test('a própria limpeza leva à próxima figura sem botão nem nova mão', () => {
+  const g = ready();
+  g.step(900, [hand(490)]);
+  expect(g.step(950, [hand(790)])).toBe('nevoa');
+  g.step(3549, []);
+  expect(g.phase).toBe('found');
+  g.step(3550, []);
+  expect(g.phase).toBe('leaving');
+  g.step(4150, []);
+  expect(g.cue).toBe('tartaruga');
+  expect(g.cleared).toBe(0);
+  g.step(4950, []);
+  expect(g.phase).toBe('ready');
 });

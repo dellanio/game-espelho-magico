@@ -1,3 +1,4 @@
+import { Shapes, shapes } from '../../src/game/shapes';
 import { Turns } from '../../src/game/turns';
 import { Chimes } from '../../src/game/chimes';
 import { Basket } from '../../src/game/basket';
@@ -64,6 +65,11 @@ test('folgas reais com a lua e o rótulo de simulação, teclado, alvos e contra
     });
     const v = { width, height, blocked };
     for (const center of [true, false]) {
+      const puzzle = new Shapes(v, center);
+      for (const key of shapes) {
+        expect(free(v, puzzle.slots[key])).toBe(true);
+        expect(free(v, puzzle.pieces[key])).toBe(true);
+      }
       const turns = new Turns(v, center);
       for (const b of [turns.target, turns.other, turns.boat]) expect(free(v, b)).toBe(true);
       const chimes = new Chimes(

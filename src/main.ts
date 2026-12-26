@@ -6,6 +6,7 @@ import { FramePacer } from './core/pacer';
 import type { Hand } from './core/types';
 import { fakeHand } from './dev/fakeHand';
 import { startRound, type Round } from './game/round';
+import type { PointerAction } from './game/shapes';
 import { palm } from './game/imitate';
 import { draw, illustration } from './game/scene';
 import { Mirror } from './game/preview';
@@ -180,8 +181,8 @@ function measure(): View {
   goodbye.style.removeProperty('visibility');
   return { ...dimensions(), blocked };
 }
-function playStep(t: number) {
-  const result = round.game.step(t, hands);
+function playStep(t: number, pointer: PointerAction = 'idle') {
+  const result = round.game.step(t, hands, simulation.checked ? pointer : undefined);
   if (result === true) sound.pop();
   else if (result) sound.play(result);
   if (round.measured) element('#guide').hidden = !round.controls;
@@ -237,7 +238,7 @@ function playing() {
   clearTimeout(timeout);
   session.resume(performance.now(), pace.value === 'slow');
   show('playing');
-  if (round.measured) round.game.resetView(measure(), centered.checked, time());
+  if (round.measured) round.game.resetView(measure(), centered.checked, time(), true);
   schedule();
   animation = requestAnimationFrame(frame);
 }
@@ -503,14 +504,15 @@ function pointer(event: PointerEvent) {
 canvas.onpointermove = (event) => {
   if (!event.isPrimary) return;
   pointer(event);
-  if (state === 'playing' && simulation.checked && (round.palm || round.measured)) playStep(time());
+  if (state === 'playing' && simulation.checked && (round.palm || round.measured)) playStep(time(), 'move');
 };
 canvas.onpointerdown = (event) => {
   if (!event.isPrimary) return;
   if (!simulation.checked || state !== 'playing') return;
   pointer(event);
+  if (round.game.endDrag) canvas.setPointerCapture(event.pointerId);
   // Um toque curto pode começar e terminar entre dois desenhos.
-  playStep(time());
+  playStep(time(), 'down');
 };
 canvas.onpointerleave = canvas.onpointercancel = (event) => {
   if (!event.isPrimary) return;
@@ -521,7 +523,13 @@ canvas.onpointerleave = canvas.onpointercancel = (event) => {
 };
 canvas.onpointerup = (event) => {
   if (!event.isPrimary) return;
-  if (!simulation.checked || event.pointerType === 'mouse') return;
+  if (!simulation.checked || state !== 'playing') return;
+  if (round.game.endDrag) {
+    pointer(event);
+    playStep(time(), 'move');
+    round.game.endDrag();
+  }
+  if (event.pointerType === 'mouse') return;
   hands = [];
   round.game.releasePointer?.();
 };
