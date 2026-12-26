@@ -94,7 +94,9 @@ export function animal(c: Brush, key: Animal, x: number, y: number, diameter: nu
     c.translate(0, 10);
     treasure(c, true, 0, 0, 100);
   } else if (key === 'tartaruga') turtle(c);
-  else if (key === 'cavalo-marinho') horse(c);
-  else crab(c);
+  else if (key === 'cavalo-marinho') {
+    c.scale(1.08, 1);
+    horse(c);
+  } else crab(c);
   c.restore();
 }

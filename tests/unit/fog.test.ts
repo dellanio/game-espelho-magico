@@ -156,3 +156,16 @@ test('dedos, punho, palma e mão fechada dos dois lados limpam sem avanço por t
   g.step(900, [hand(500), hand(760, 406, 2)]);
   expect(g.step(950, [hand(660), hand(580, 406, 2)])).toBe('nevoa');
 });
+test('mão parada de 88 px entre as células da malha no cavalo-marinho', () => {
+  const g = ready();
+  for (const t of [1000, 3000]) {
+    g.advance(t);
+    g.advance(t + 100);
+    g.step(t + 700, []);
+    g.step(t + 1500, []);
+  }
+  expect(g.cue).toBe('cavalo-marinho');
+  const h = hand(g.cloud.x + 15.6, g.cloud.y - 66);
+  expect(g.step(5000, [h])).toBe(false);
+  expect(g.fraction).toBeLessThan(0.6);
+});
