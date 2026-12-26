@@ -1,10 +1,14 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import type { Delegate, FromWorker, RawHand, ToWorker } from './protocol';
 
+import { restrictedFetch } from './privacy';
+
+const load = self.fetch.bind(self);
 const post = (message: FromWorker) => self.postMessage(message);
 let landmarker: HandLandmarker | undefined;
 
 async function init(baseUrl: string, delegate: Delegate): Promise<void> {
+  self.fetch = restrictedFetch(self.location.origin, baseUrl, load, () => !!landmarker);
   // O segundo argumento escolhe o carregador próprio para workers do tipo módulo.
   const fileset = await FilesetResolver.forVisionTasks(baseUrl, true);
   landmarker = await HandLandmarker.createFromOptions(fileset, {
