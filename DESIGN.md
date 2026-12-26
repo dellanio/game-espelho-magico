@@ -9,3 +9,9 @@ Na simulação, uma cena ilustrada de água rasa preenche a janela. As formas le
 Fredoka nos títulos e ações, Nunito nos ajustes, texto a partir de 18 px. Tinta #472e61 no jardim e #13495d na lagoa, sobre marfim #fffff7. Amarelo para Jogar. Usar múltiplos de 4 px nos espaços e controles de pelo menos 44 px.
 
 Uma demonstração de cada vez. Desacelerar ao alcançar a pose. Sem repetição insistente, clarão, competição ou música contínua. Com movimento reduzido, alternar poses fixas e manter o destino visível. O adulto controla a sessão pela borda da cena.
+
+## Imitar
+
+A pata da lontra e as patinhas sobre as mãos têm o mesmo desenho, com quatro dedos, uma almofada castanha e bordas em marfim e marrom. A posição de cada patinha segue a palma espelhada. A escala acompanha o tamanho da mão, com limite para preservar a visão da cena. O adulto pode ocultar o desenho. Em telas estreitas, a lontra fica mais acima para deixar espaço para o toque abaixo dela.
+
+Uma seta dourada junto da lontrinha lembra a direção mesmo depois que a demonstração termina. O coração substitui a seta durante o sorriso. A roda e o aceno aceitam os dois sentidos. A redução de movimento troca a animação por poses fixas e mantém a patinha sobre a mão sem rotação.

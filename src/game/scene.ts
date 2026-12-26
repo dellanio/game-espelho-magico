@@ -1,7 +1,7 @@
 import type { Hand } from '../core/types';
-import { Imitate } from './imitate';
+import { Imitate, instructions, pawPlacement } from './imitate';
 import { Look } from './look';
-import { otter, pose, ease, treasure, heartOpacity } from './otter';
+import { otter, paw, pawPose, pose, guide, ease, treasure, heartOpacity } from './otter';
 import { BubbleGame, POP_MS, type Bubble } from './bubbles';
 import { bubbleRipples } from './magic';
 
@@ -133,6 +133,7 @@ export function draw(
   now: number,
   reduced: boolean,
   pointer?: Hand,
+  paws: Hand[] = [],
 ) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   if (game instanceof Look) {
@@ -166,18 +167,23 @@ export function draw(
   } else if (game instanceof Imitate) {
     const scale = Math.min(innerHeight / 470, innerWidth / 330);
     const x = Math.max(85 * scale, innerWidth * 0.23);
-    otter(
-      ctx,
-      x,
-      innerHeight * 0.52,
-      scale,
-      pose(game, now, reduced),
-      game.phase === 'happy',
-      false,
-      heartOpacity(now - game.since),
-    );
-    ctx.canvas.dataset.cue = game.cue;
+    // O coração e a seta circular alcançam 142 unidades acima do centro.
+    const controls = Math.max(72, Math.min(112, Math.min(innerWidth, innerHeight) * 0.125));
+    const preferred = innerHeight * (innerHeight > innerWidth * 1.25 ? 0.37 : 0.52);
+    const y = Math.max(preferred, controls + 144 * scale);
+    const happy = game.phase === 'happy';
+    const target = pawPose(game.cue, pose(game, now, reduced));
+    otter(ctx, x, y, scale, target, happy, false, heartOpacity(now - game.since));
+    if (!happy) guide(ctx, game.cue, x, y, scale);
+    if (ctx.canvas.dataset.cue !== game.cue) {
+      ctx.canvas.dataset.cue = game.cue;
+      ctx.canvas.setAttribute('aria-label', 'Imitar. ' + instructions[game.cue]);
+    }
     if (pointer) drawHand(ctx, pointer);
+    for (const hand of paws) {
+      const placement = pawPlacement(hand, Math.min(innerWidth, innerHeight), reduced);
+      if (placement) paw(ctx, placement.x, placement.y, placement.radius, placement.tilt);
+    }
   } else {
     if (pointer) drawHand(ctx, pointer);
     drawBubble(ctx, game, now, reduced);

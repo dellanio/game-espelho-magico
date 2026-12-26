@@ -1,4 +1,4 @@
-import type { Imitate } from './imitate';
+import type { Cue, Imitate } from './imitate';
 
 type Brush = CanvasRenderingContext2D;
 const ink = '#4c302f';
@@ -48,12 +48,83 @@ export function heartOpacity(age: number) {
   return ease(age / 280) * (1 - ease((age - 1850) / 440));
 }
 
+/** Posição na demonstração, de 0 a 1. O aceno volta ao início. */
 export function pose(g: Imitate, now: number, reduced: boolean) {
-  if (g.phase === 'happy') return -1.12;
-  const t = Math.max(0, now - g.since);
-  if (g.cue === 'raise') return 0.55 - 1.67 * (reduced ? Number(t >= 850) : ease((t - 350) / 1150));
-  const out = reduced ? Number(t >= 750 && t < 1630) : ease((t - 220) / 870) - ease((t - 1100) / 870);
-  return -1.14 + 1.04 * out;
+  const t = Math.max(0, now - g.demonstrationAt);
+  if (g.cue === 'wave') {
+    if (reduced) return Number(t >= 750 && t < 1630);
+    return ease((t - 220) / 870) - ease((t - 1100) / 870);
+  }
+  if (g.cue === 'circle') {
+    if (reduced) return Math.min(1, Math.floor(t / 760) / 4);
+    return ease((t - 350) / 2850);
+  }
+  return reduced ? Number(t >= 850) : ease((t - 350) / 1150);
+}
+
+// O centro da palma é o ponto que a criança acompanha. Valores relativos ao ombro.
+export function pawPose(cue: Cue, p: number) {
+  switch (cue) {
+    case 'raise':
+    case 'lower': {
+      const up = cue === 'raise' ? p : 1 - p;
+      return { x: 53 + 18 * Math.sin(up * Math.PI), y: 38 - 125 * up, tilt: 0.78 - 0.58 * up };
+    }
+    case 'wave':
+      return { x: 37 + 65 * p, y: -76 + 14 * p, tilt: -0.25 + 1.06 * p };
+    case 'reach':
+      return { x: 47 + 84 * p, y: -11, tilt: 0.18 + 0.95 * p };
+    case 'circle': {
+      const a = p * Math.PI * 2;
+      return { x: 84 + 38 * Math.sin(a), y: -15 - 38 * Math.cos(a), tilt: 0.42 + 0.33 * Math.sin(a) };
+    }
+  }
+}
+
+/** O mesmo desenho vai na lontra e nas palmas detectadas. */
+export function paw(c: Brush, x: number, y: number, radius: number, tilt: number) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(tilt);
+  c.scale(radius / 35, radius / 35);
+  c.lineCap = c.lineJoin = 'round';
+  const fur =
+    'M-28 9C-42 -3 -34 -24 -22 -19C-22 -33 -7 -39 0 -28C10 -40 24 -30 22 -17C35 -21 40 -2 29 9C26 39 -24 41 -28 9Z';
+  paint(c, fur, '#fff3d9', 9, '#fff9eb');
+  paint(c, fur, shading(c, -30, 30, '#ffbd71', '#ba5835'), 3.1);
+  paint(c, 'M-20 12Q-18 20 -9 23M13 21Q18 19 20 14', '', 3.3, '#ffbd79');
+  const pad = 'M-14 3C-9 -5 9 -5 14 3C23 18 8 20 0 16C-8 20 -23 18 -14 3Z';
+  paint(c, pad, shading(c, 0, 18, '#964938', '#71342c'), 1.7, '#632e2a');
+  paint(c, 'M-8 3Q-5 1 -2 1', '', 2.5, '#d67b5b');
+  for (const [u, v] of [
+    [-24, -7],
+    [-10, -20],
+    [10, -20],
+    [24, -7],
+  ]) {
+    oval(c, u, v, 5.9, 7.1, '#803a2e');
+    oval(c, u - 1.4, v - 2.7, 2.1, 1.55, '#d77c5b');
+  }
+  c.restore();
+}
+
+// A seta permanece ao lado do gesto enquanto a lontra espera, inclusive sem animação.
+const direction: Record<Cue, string> = {
+  raise: 'M169 45V-34M153 -18L169 -35L185 -18',
+  lower: 'M169 -35V44M153 28L169 45L185 28',
+  wave: 'M87 -91Q129 -108 172 -91M98 -109L86 -91L106 -82M161 -109L173 -91L153 -82',
+  reach: 'M96 -39H180M163 -55L181 -39L163 -23',
+  circle: 'M147 -88A29 29 0 1 1 144 -114M148 -133L146 -112L125 -115',
+};
+export function guide(c: Brush, cue: Cue, x: number, y: number, scale: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+  c.lineCap = c.lineJoin = 'round';
+  paint(c, direction[cue], '', 18, '#fffbed');
+  paint(c, direction[cue], '', 12, '#684026');
+  paint(c, direction[cue], '', 7, '#ffcf57');
+  c.restore();
 }
 
 /** Lontra em coordenadas locais, com a pata articulada a partir do ombro. */
@@ -62,7 +133,7 @@ export function otter(
   x: number,
   y: number,
   scale: number,
-  angle: number,
+  armPose: number | ReturnType<typeof pawPose>,
   happy: boolean,
   pointing = false,
   heart = 1,
@@ -125,23 +196,26 @@ export function otter(
   paint(c, 'M-47 33C-82 47 -53 82 -25 59Q-15 42 -38 43', fur, 3);
   paint(c, 'M-37 62l-3 -6M-31 59l-3 -5', '', 2);
   c.translate(49, 41);
-  c.rotate(angle);
-  if (pointing) {
+  if (pointing && typeof armPose === 'number') {
+    c.rotate(armPose);
     const arm =
       'M0 -13Q25 -17 52 -17Q55 -36 72 -22L109 -23Q137 -14 112 -2L93 0Q100 17 83 20Q62 28 50 15L0 14Q-13 2 0 -13Z';
     paint(c, arm, '#ce8143', 9, '#fff9eb');
     paint(c, arm, shading(c, -26, 20, '#ffb468', '#b35c35'), 3);
     paint(c, 'M94 0L81 0M91 11L81 10', '', 2.4);
   } else {
-    const paw =
-      'M0 -13Q24 -17 53 -18C55 -34 69 -37 74 -26C82 -37 95 -32 95 -22C112 -25 117 -9 107 -3C118 7 107 23 92 23Q69 27 54 17Q17 20 0 13Q-13 1 0 -13Z';
-    paint(c, paw, '#be683c', 9, '#fff9eb');
-    paint(c, paw, shading(c, -30, 19, '#f9a85c', '#af512f'), 3);
-    oval(c, 72, 1, 14, 13, '#813d31');
-    oval(c, 67, -20, 6, 5, '#813d31');
-    oval(c, 85, -22, 6, 5, '#813d31');
-    oval(c, 99, -12, 6, 5, '#813d31');
-    oval(c, 100, 7, 6, 5, '#813d31');
+    const target =
+      typeof armPose === 'number'
+        ? { x: 81 * Math.cos(armPose), y: 81 * Math.sin(armPose), tilt: armPose + Math.PI / 2 }
+        : armPose;
+    c.save();
+    c.rotate(Math.atan2(target.y, target.x));
+    c.scale(Math.hypot(target.x, target.y) / 80, 1);
+    const arm = 'M0 -14Q35 -19 81 -16L81 15Q44 20 0 14Q-14 0 0 -14Z';
+    paint(c, arm, '#be683c', 9, '#fff9eb');
+    paint(c, arm, shading(c, -18, 18, '#fcaf65', '#af512f'), 3);
+    c.restore();
+    paw(c, target.x, target.y, 32, target.tilt);
   }
   c.restore();
   if (happy) {
