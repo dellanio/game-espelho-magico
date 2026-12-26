@@ -4,6 +4,7 @@ import { FramePacer } from './core/pacer';
 import type { Hand } from './core/types';
 import { fakeHand } from './dev/fakeHand';
 import { BubbleGame } from './game/bubbles';
+import { Look } from './game/look';
 import { Imitate } from './game/imitate';
 import { draw, illustration } from './game/scene';
 import { BubbleSound } from './game/sound';
@@ -37,7 +38,7 @@ const pause = element('#pause');
 const dimensions = () => ({ width: innerWidth, height: innerHeight });
 
 let state: State = 'home';
-let game: BubbleGame | Imitate;
+let game: BubbleGame | Imitate | Look;
 let elapsed = 0;
 let started = 0;
 const time = () => elapsed + performance.now() - started;
@@ -162,12 +163,19 @@ function begin() {
     elapsed = 0;
     delete canvas.dataset.cue;
     const mode = element<HTMLInputElement>('[name="game"]:checked').value;
-    game = mode === 'imitar' ? new Imitate() : new BubbleGame(dimensions(), centered.checked);
+    game =
+      mode === 'olhar'
+        ? new Look(dimensions())
+        : mode === 'imitar'
+          ? new Imitate()
+          : new BubbleGame(dimensions(), centered.checked);
     canvas.setAttribute(
       'aria-label',
-      game instanceof Imitate
-        ? 'Imitar. Levante a mão ou acene com a lontrinha.'
-        : 'Bolhas. Toque na bolha com qualquer parte da mão.',
+      game instanceof Look
+        ? 'Olhar junto. Acompanhe a pata da lontrinha.'
+        : game instanceof Imitate
+          ? 'Imitar. Levante a mão ou acene com a lontrinha.'
+          : 'Bolhas. Toque na bolha com qualquer parte da mão.',
     );
   } else game.resetView(dimensions(), centered.checked);
   layout();
@@ -175,7 +183,7 @@ function begin() {
   sound.unlock();
   show('loading');
   if (simulation.checked) {
-    if (game instanceof BubbleGame) game.releasePointer();
+    if (!(game instanceof Imitate)) game.releasePointer();
     playing();
     return;
   }
@@ -252,10 +260,10 @@ dialog.onclose = () => settings.focus();
 start.onclick = begin;
 element('#change').onclick = () => show('home');
 element('#repeat').onclick = () => {
-  if (game instanceof Imitate) game.repeat(time());
+  if (!(game instanceof BubbleGame)) game.repeat(time());
 };
 element('#advance').onclick = () => {
-  if (game instanceof Imitate) game.advance(time());
+  if (!(game instanceof BubbleGame)) game.advance(time());
 };
 tryDemo.onclick = () => {
   simulation.checked = true;
@@ -319,5 +327,5 @@ canvas.onpointerup = (event) => {
   if (!simulation.checked || event.pointerType === 'mouse') return;
   hands = [];
   if (game instanceof Imitate) game.resetView();
-  if (game instanceof BubbleGame) game.releasePointer();
+  if (!(game instanceof Imitate)) game.releasePointer();
 };

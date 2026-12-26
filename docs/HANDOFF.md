@@ -11,3 +11,9 @@ O responsável autorizou avançar e publicar sem paradas. Em todas as fases, a c
 `fase-2-imitar` · [Roteiro](testes/fase-2.md)
 
 Seleção ilustrada, gestos relativos à palma e controle de demonstração. A revisão identificou sobreposição da pata com o olho e um falso movimento com dois dedos na simulação. Corrigimos a pose e separamos os ponteiros. Passaram 29 testes unitários, 18 de navegador, tipos e build.
+
+## 3 · Olhar junto
+
+`fase-3-olhar-junto` · [Roteiro](testes/fase-3.md)
+
+A lontrinha aponta para um peixe à esquerda e uma estrela à direita. Não há rastreio ocular. A revisão conferiu a posição nas capturas de 960 × 600 e 375 × 667. Passaram 32 testes unitários, 19 de navegador, tipos e build.

@@ -53,10 +53,18 @@ export function pose(g: Imitate, now: number, reduced: boolean) {
 }
 
 /** Lontra em coordenadas locais, com a pata articulada a partir do ombro. */
-export function otter(c: Brush, x: number, y: number, scale: number, angle: number, happy: boolean) {
+export function otter(
+  c: Brush,
+  x: number,
+  y: number,
+  scale: number,
+  angle: number,
+  happy: boolean,
+  pointing = false,
+) {
   c.save();
   c.translate(x, y);
-  c.scale(scale, scale);
+  c.scale(scale, Math.abs(scale));
   c.lineCap = c.lineJoin = 'round';
   const fur = shading(c, -72, 86, '#ffc075', '#ae5130');
   const cream = shading(c, -15, 85, '#fff9dd', '#ffd28c');
@@ -96,6 +104,7 @@ export function otter(c: Brush, x: number, y: number, scale: number, angle: numb
     oval(c, 43, -1, 11, 6, '#ffad8b');
     if (happy) paint(c, 'M21 -13Q30 -28 39 -13', '', 4.8);
     else {
+      if (pointing) c.translate(s * 6, -2);
       oval(c, 30, -16, 8, 10, ink);
       oval(c, 28, -20, 3, 3, '#fff');
       oval(c, 33, -12, 1.5, 1.5, '#ffcf99');
@@ -112,15 +121,23 @@ export function otter(c: Brush, x: number, y: number, scale: number, angle: numb
   paint(c, 'M-37 62l-3 -6M-31 59l-3 -5', '', 2);
   c.translate(49, 41);
   c.rotate(angle);
-  const paw =
-    'M0 -13Q24 -17 53 -18C55 -34 69 -37 74 -26C82 -37 95 -32 95 -22C112 -25 117 -9 107 -3C118 7 107 23 92 23Q69 27 54 17Q17 20 0 13Q-13 1 0 -13Z';
-  paint(c, paw, '#be683c', 9, '#fff9eb');
-  paint(c, paw, shading(c, -30, 19, '#f9a85c', '#af512f'), 3);
-  oval(c, 72, 1, 14, 13, '#813d31');
-  oval(c, 67, -20, 6, 5, '#813d31');
-  oval(c, 85, -22, 6, 5, '#813d31');
-  oval(c, 99, -12, 6, 5, '#813d31');
-  oval(c, 100, 7, 6, 5, '#813d31');
+  if (pointing) {
+    const arm =
+      'M0 -13Q25 -17 52 -17Q55 -36 72 -22L109 -23Q137 -14 112 -2L93 0Q100 17 83 20Q62 28 50 15L0 14Q-13 2 0 -13Z';
+    paint(c, arm, '#ce8143', 9, '#fff9eb');
+    paint(c, arm, shading(c, -26, 20, '#ffb468', '#b35c35'), 3);
+    paint(c, 'M94 0L81 0M91 11L81 10', '', 2.4);
+  } else {
+    const paw =
+      'M0 -13Q24 -17 53 -18C55 -34 69 -37 74 -26C82 -37 95 -32 95 -22C112 -25 117 -9 107 -3C118 7 107 23 92 23Q69 27 54 17Q17 20 0 13Q-13 1 0 -13Z';
+    paint(c, paw, '#be683c', 9, '#fff9eb');
+    paint(c, paw, shading(c, -30, 19, '#f9a85c', '#af512f'), 3);
+    oval(c, 72, 1, 14, 13, '#813d31');
+    oval(c, 67, -20, 6, 5, '#813d31');
+    oval(c, 85, -22, 6, 5, '#813d31');
+    oval(c, 99, -12, 6, 5, '#813d31');
+    oval(c, 100, 7, 6, 5, '#813d31');
+  }
   c.restore();
   if (happy) {
     c.save();
@@ -130,4 +147,42 @@ export function otter(c: Brush, x: number, y: number, scale: number, angle: numb
     oval(c, -17, -124, 5, 3, '#ffd4c7');
     c.restore();
   }
+}
+
+/** Figuras da lagoa. O peixe olha para o centro da cena. */
+export function treasure(c: Brush, fish: boolean, x: number, y: number, size: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(size / 100, size / 100);
+  c.lineCap = c.lineJoin = 'round';
+  if (fish) {
+    const tail = 'M-37 -4C-117 -103 -94 -23 -83 0C-105 56 -84 72 -37 13Z';
+    const fin = 'M-31 -39C-27 -81 18 -94 31 -41Z';
+    const body = 'M-67 0C-37 -86 88 -65 88 0C88 70 -39 83 -67 0Z';
+    for (const shape of [tail, fin, body]) paint(c, shape, '#ffa24c', 13, 'white');
+    for (const shape of [tail, fin, body])
+      paint(c, shape, shading(c, -47, 55, '#ffcf53', '#f46847'), 5, '#663332');
+    paint(c, 'M-19 -46Q-45 0 -18 46L5 50Q-17 0 8 -50Z', '#fff8d2');
+    paint(c, 'M21 6C-12 -6 -18 37 2 31Q15 29 21 6Z', '#ffba56', 4, '#9c4635');
+    oval(c, 47, -10, 11, 14, ink);
+    oval(c, 50, -15, 4, 5, '#fff');
+    oval(c, 41, 12, 10, 6, '#ff8b7e');
+    paint(c, 'M59 9Q66 19 77 9', '', 4);
+    paint(c, 'M16 -34Q23 -36 29 -33', '', 6, '#fff3c1');
+  } else {
+    const star =
+      'M-18 -57Q0 -123 18 -57Q23 -34 43 -33Q130 -39 61 11Q44 23 54 48Q82 118 15 68Q0 56 -15 68Q-82 118 -54 48Q-44 23 -61 11Q-130 -39 -43 -33Q-23 -34 -18 -57Z';
+    paint(c, star, '#ffc550', 14, 'white');
+    paint(c, star, shading(c, -60, 80, '#ffe86d', '#ff8f46'), 5, '#7a4224');
+    for (const dir of [-1, 1]) {
+      oval(c, dir * 22, 3, 7, 10, ink);
+      oval(c, dir * 22 - 2, -1, 2.6, 3, '#fff');
+      oval(c, dir * 35, 17, 9, 5, '#ff9670');
+      oval(c, dir * 45, -15, 5, 5, '#fff6bc');
+      oval(c, dir * 37, 48, 4, 4, '#fff6bc');
+    }
+    oval(c, 0, -46, 6, 6, '#fff6bc');
+    paint(c, 'M-11 14Q0 30 11 14', '', 4);
+  }
+  c.restore();
 }
