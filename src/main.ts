@@ -4,9 +4,8 @@ import { Camera, chooseCamera, type CameraProblem } from './camera/camera';
 import { FramePacer } from './core/pacer';
 import type { Hand } from './core/types';
 import { fakeHand } from './dev/fakeHand';
-import { BubbleGame } from './game/bubbles';
-import { Look } from './game/look';
-import { Imitate, palm, instructions } from './game/imitate';
+import { startRound, type Round } from './game/round';
+import { palm } from './game/imitate';
 import { draw, illustration } from './game/scene';
 import { Mirror } from './game/preview';
 import { Session } from './game/session';
@@ -46,7 +45,7 @@ const pause = element('#pause');
 const dimensions = () => ({ width: innerWidth, height: innerHeight });
 
 let state: State = 'home';
-let game: BubbleGame | Imitate | Look;
+let round: Round;
 let session = new Session();
 let alarm = 0;
 const time = () => session.motion(performance.now());
@@ -88,7 +87,7 @@ function show(next: State, problem?: CameraProblem) {
   element('#home').hidden = state !== 'home';
   element('.scene').hidden = !playing;
   pause.hidden = element('#stop').hidden = !playing;
-  element('#guide').hidden = !playing || game instanceof BubbleGame;
+  element('#guide').hidden = !playing || !round.controls;
   farewell.hidden = state !== 'ended';
   element('#change').hidden = state !== 'paused';
   element('#mode').hidden = !playing || !simulation.checked;
@@ -125,20 +124,19 @@ function frame(now: number) {
   if (state !== 'playing') return;
   if (pacer.shouldDraw(now)) {
     // Não manter uma patinha congelada se a câmera parar de devolver quadros.
-    if (game instanceof Imitate && !simulation.checked && hands.length && now - lastHandsAt > 500) {
+    if (round.palm && !simulation.checked && hands.length && now - lastHandsAt > 500) {
       hands = [];
-      game.resetView();
+      round.game.resetView(dimensions(), centered.checked, time());
     }
     const t = time();
-    if (game.step(t, hands)) sound.pop();
-    draw(
+    if (round.game.step(t, hands)) sound.pop();
+    draw(round, {
       ctx,
-      game,
-      t,
-      systemMotion.matches || reduce.checked,
-      simulation.checked ? hands[0] : undefined,
-      paws.checked ? hands : [],
-    );
+      now: t,
+      reduced: systemMotion.matches || reduce.checked,
+      pointer: simulation.checked ? hands[0] : undefined,
+      paws: paws.checked ? hands : [],
+    });
   }
   animation = requestAnimationFrame(frame);
 }
@@ -183,7 +181,7 @@ function release() {
   camera?.stop();
   camera = undefined;
   sound.close();
-  if (game instanceof Imitate) game.resetView();
+  if (round.palm) round.game.releasePointer?.();
   hands = [];
   smoother.reset();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -224,27 +222,15 @@ function begin() {
     session.configure(Number(duration.value));
     delete canvas.dataset.cue;
     const mode = element<HTMLInputElement>('[name="game"]:checked').value;
-    game =
-      mode === 'olhar'
-        ? new Look(dimensions())
-        : mode === 'imitar'
-          ? new Imitate()
-          : new BubbleGame(dimensions(), centered.checked);
-    canvas.setAttribute(
-      'aria-label',
-      game instanceof Look
-        ? 'Olhar junto. Acompanhe a pata da lontrinha.'
-        : game instanceof Imitate
-          ? 'Imitar. ' + instructions[game.cue]
-          : 'Bolhas. Toque na bolha com qualquer parte da mão.',
-    );
-  } else game.resetView(dimensions(), centered.checked);
+    round = startRound(mode, dimensions(), centered.checked);
+    canvas.setAttribute('aria-label', round.label);
+  } else round.game.resetView(dimensions(), centered.checked, time());
   layout();
   pacer = new FramePacer();
   sound.unlock();
   show('loading');
   if (simulation.checked) {
-    if (!(game instanceof Imitate)) game.releasePointer();
+    round.game.releasePointer?.();
     playing();
     return;
   }
@@ -260,7 +246,7 @@ function begin() {
       if (!video.videoWidth || !video.videoHeight) return;
       if (state === 'loading') {
         layout();
-        if (result.hands.length) game.resetView(dimensions(), centered.checked);
+        if (result.hands.length) round.game.resetView(dimensions(), centered.checked, time());
         playing();
       }
       // Quadros sem mãos também confirmam que o motor segue respondendo.
@@ -269,7 +255,7 @@ function begin() {
       const size = { width: video.videoWidth, height: video.videoHeight };
       lastHandsAt = performance.now();
       hands = smoother.update(result.hands, result.time, size, dimensions()).hands;
-      if (game instanceof Imitate && game.step(time(), hands)) sound.pop();
+      if (round.palm && round.game.step(time(), hands)) sound.pop();
       pacer.handResult(performance.now(), current.latency);
     };
   } catch {
@@ -388,10 +374,10 @@ dialog.onclose = () => {
 start.onclick = begin;
 element('#change').onclick = () => show('home');
 element('#repeat').onclick = () => {
-  if (!(game instanceof BubbleGame)) game.repeat(time());
+  round.game.repeat?.(time());
 };
 element('#advance').onclick = () => {
-  if (!(game instanceof BubbleGame)) game.advance(time());
+  round.game.advance?.(time());
 };
 tryDemo.onclick = () => {
   simulation.checked = true;
@@ -416,7 +402,7 @@ window.addEventListener('pagehide', suspend);
 window.addEventListener('resize', () => {
   if (state !== 'playing' && state !== 'loading') return;
   layout();
-  game.resetView(dimensions(), centered.checked);
+  round.game.resetView(dimensions(), centered.checked, time());
 });
 
 function pointer(event: PointerEvent) {
@@ -428,7 +414,7 @@ function pointer(event: PointerEvent) {
     size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14),
   });
   // A palma, em vez da ponta do indicador, acompanha o toque em Imitar.
-  if (game instanceof Imitate) {
+  if (round.palm) {
     const center = palm(hand);
     for (const point of hand.points) {
       point.x += event.clientX - center.x;
@@ -440,27 +426,25 @@ function pointer(event: PointerEvent) {
 canvas.onpointermove = (event) => {
   if (!event.isPrimary) return;
   pointer(event);
-  if (state === 'playing' && simulation.checked && game instanceof Imitate && game.step(time(), hands))
-    sound.pop();
+  if (state === 'playing' && simulation.checked && round.palm && round.game.step(time(), hands)) sound.pop();
 };
 canvas.onpointerdown = (event) => {
   if (!event.isPrimary) return;
   if (!simulation.checked || state !== 'playing') return;
   pointer(event);
   // Um toque curto pode começar e terminar entre dois desenhos.
-  if (game.step(time(), hands)) sound.pop();
+  if (round.game.step(time(), hands)) sound.pop();
 };
 canvas.onpointerleave = canvas.onpointercancel = (event) => {
   if (!event.isPrimary) return;
   if (simulation.checked) {
     hands = [];
-    if (game instanceof Imitate) game.resetView();
+    if (round.palm) round.game.releasePointer?.();
   }
 };
 canvas.onpointerup = (event) => {
   if (!event.isPrimary) return;
   if (!simulation.checked || event.pointerType === 'mouse') return;
   hands = [];
-  if (game instanceof Imitate) game.resetView();
-  if (!(game instanceof Imitate)) game.releasePointer();
+  round.game.releasePointer?.();
 };
