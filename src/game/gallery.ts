@@ -1,3 +1,4 @@
+import { basketCard, basketPreview } from './basket-art';
 import type { Brush } from './animals';
 import { fogCard, fogPreview } from './fog-art';
 
@@ -6,4 +7,5 @@ export const gallery: Record<
   { card: (c: Brush) => void; preview: (c: Brush, t: number, still: boolean) => void }
 > = {
   nevoa: { card: fogCard, preview: fogPreview },
+  cesta: { card: basketCard, preview: basketPreview },
 };

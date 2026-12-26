@@ -462,6 +462,10 @@ body[data-state='home'] .controls .round,
   }
 }
 @media (min-width: 720px) and (min-height: 720px) and (orientation: portrait) {
+  #mirror {
+    width: min(26dvh, 62vw);
+    margin-bottom: 1.5dvh;
+  }
   .shelf {
     max-width: 65dvh;
     margin-bottom: 2.5dvh;
@@ -528,5 +532,27 @@ body[data-state='home'] .controls .round,
 @media (orientation: portrait) and (max-height: 600px) {
   .shelf img {
     height: 9dvh;
+  }
+}
+@media (max-height: 535px) and (orientation: portrait) {
+  #home h1 {
+    font-size: min(7vw, 5dvh);
+    margin: 12px 0;
+  }
+  #title span {
+    display: inline;
+  }
+  #home .spark.left {
+    top: 0.4em;
+  }
+  #mirror {
+    width: 22dvh;
+    margin-bottom: 0;
+  }
+  #start {
+    min-height: 48px;
+  }
+  .privacy {
+    margin-top: 10px;
   }
 }

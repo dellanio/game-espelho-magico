@@ -64,6 +64,9 @@ export class Gate {
     this.first = covered;
     this.contacts.clear();
   }
+  lose(id: number, last: number) {
+    this.contacts.set(id, { last, lost: true });
+  }
   allow(t: number, hands: Hand[], inside: (hand: Hand) => boolean, exitOnly = false) {
     const result: Hand[] = [];
     for (const [id, state] of this.contacts) {
@@ -89,4 +92,32 @@ export class Gate {
     this.first = false;
     return result;
   }
+}
+
+/** Projeta o centro na posição livre mais próxima sem encolher o objeto da mão. */
+export function constrain(v: View, b: Box) {
+  const dx = b.w / 2 + gap + 0.01,
+    dy = b.h / 2 + gap + 0.01;
+  const xs = [Math.max(dx, Math.min(v.width - dx, b.x))],
+    ys = [Math.max(dy, Math.min(v.height - dy, b.y))];
+  for (const r of v.blocked ?? []) {
+    xs.push(r.left - dx, r.right + dx);
+    ys.push(r.top - dy, r.bottom + dy);
+  }
+  let best = { ...b, x: v.width / 2, y: v.height / 2 },
+    d = Infinity;
+  for (const x of xs)
+    for (const y of ys) {
+      const p = { ...b, x, y };
+      const delta = (x - b.x) ** 2 + (y - b.y) ** 2;
+      if (delta < d && free(v, p)) {
+        best = p;
+        d = delta;
+      }
+    }
+  return best;
+}
+export function between(a: Box, b: Vec2, t: number) {
+  const p = Math.min(1, Math.max(0, t));
+  return { ...a, x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p };
 }

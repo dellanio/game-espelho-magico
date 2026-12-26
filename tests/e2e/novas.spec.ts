@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fakeHand } from '../../src/dev/fakeHand';
-const games = ['nevoa'];
+const games = ['nevoa', 'cesta'];
 const scene = (p: Page) => p.locator('.scene canvas');
 const phase = async (p: Page, name: string) =>
   expect(scene(p)).toHaveAttribute('data-phase', name, { timeout: 1500 });
@@ -53,10 +53,20 @@ async function fakeTracker(p: Page) {
   });
 }
 for (const mode of games)
-  for (const variant of ['normal', 'lagoon', 'mist', 'lilac', 'camera']) {
+  for (const variant of [
+    'normal',
+    'lagoon',
+    'mist',
+    'lilac',
+    'camera',
+    ...(mode === 'cesta' ? ['toque'] : []),
+  ]) {
     test(mode + ' até o fim ' + variant, async ({ page: p }) => {
       const camera = variant === 'camera',
-        slow = !camera && variant !== 'normal';
+        touch = variant === 'toque',
+        slow = !camera && !touch && variant !== 'normal';
+      const finger = touch ? await p.context().newCDPSession(p) : undefined;
+      let down = false;
       const stamp = Date.parse('2026-12-26T12:00:00Z');
       await p.clock.install({ time: new Date(stamp) });
       if (camera) await fakeTracker(p);
@@ -90,6 +100,11 @@ for (const mode of games)
       await expect(p.locator('body')).toHaveAttribute('data-state', 'playing');
       await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + 250));
       const wait = async (ms: number) => {
+        while (camera && ms > 240) {
+          await p.evaluate(() => window.dispatchEvent(new Event('points')));
+          await p.clock.fastForward(200);
+          ms -= 200;
+        }
         if (camera) await p.evaluate(() => window.dispatchEvent(new Event('points')));
         await tick(p, Math.ceil(ms / (slow ? 0.65 : 1)));
       };
@@ -102,8 +117,15 @@ for (const mode of games)
               document.body.dataset.points = JSON.stringify(points);
               window.dispatchEvent(new Event('points'));
             },
-            fakeHand({ x, y, size: 88 }).points,
+            fakeHand({ x: mode === 'nevoa' ? x : x - 34, y: mode === 'nevoa' ? y : y - 106, size: 88 })
+              .points,
           );
+        } else if (finger) {
+          await finger.send('Input.dispatchTouchEvent', {
+            type: down ? 'touchMove' : 'touchStart',
+            touchPoints: [{ x, y }],
+          });
+          down = true;
         } else await p.mouse.move(x, y);
       };
       if (!camera) {
@@ -130,6 +152,36 @@ for (const mode of games)
           await phase(p, 'leaving');
           await wait(610);
           if (i < 3) await wait(810);
+        }
+      }
+      if (mode === 'cesta') {
+        const drag = async (x: number, y: number) => {
+          for (let i = 1; i <= 5; i++) await move(640 + ((x - 640) * i) / 5, 395 + ((y - 395) * i) / 5);
+          await wait(400);
+        };
+        for (const [i, cue] of ['estrela', 'estrela', 'concha', 'concha', 'estrela', 'concha'].entries()) {
+          await phase(p, 'ready');
+          await expect(scene(p)).toHaveAttribute('data-cue', cue);
+          await move(640, 395);
+          await wait(350);
+          await phase(p, 'carrying');
+          if (i === 2 && !camera) {
+            await drag(310, 536);
+            await wait(825);
+            await phase(p, 'returning');
+            await wait(675);
+            await phase(p, 'ready');
+            await move(640, 395);
+            await wait(365);
+          }
+          await drag(cue === 'estrela' ? 308 : 972, 525);
+          await phase(p, 'delivering');
+          if (finger) {
+            await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            down = false;
+          }
+          await wait(1450);
+          if (i < 5) await wait(i === 1 ? 1250 : 450);
         }
       }
       await phase(p, 'farewell');

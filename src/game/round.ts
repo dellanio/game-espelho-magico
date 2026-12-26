@@ -1,3 +1,5 @@
+import { Basket } from './basket';
+import { drawBasket } from './basket-art';
 import { Fog } from './fog';
 import { drawFog } from './fog-art';
 import type { Tone } from './sound';
@@ -47,6 +49,13 @@ export type Round = ReturnType<typeof bind>;
 
 export function startRound(mode: string, size: View, centered: boolean): Round {
   switch (mode) {
+    case 'cesta':
+      return bind(
+        new Basket(size, centered),
+        'Cesta. Encoste na figura e leve para a cesta igual.',
+        drawBasket,
+        true,
+      );
     case 'nevoa':
       return bind(new Fog(size, centered), 'Névoa. Passe a mão para descobrir o bichinho.', drawFog);
     case 'olhar':

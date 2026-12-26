@@ -1,3 +1,4 @@
+import { Basket } from '../../src/game/basket';
 import { test, expect } from '@playwright/test';
 import { windows } from '../unit/windows';
 test('todos os cartões e novo início em cada janela', async ({ page }) => {
@@ -6,6 +7,7 @@ test('todos os cartões e novo início em cada janela', async ({ page }) => {
   await expect(page.locator('option[value=mist]')).toHaveText('Brisa');
   for (const [width, height] of windows) {
     await page.setViewportSize({ width, height });
+    await expect(page.locator('#quick-demo')).toBeInViewport({ ratio: 1, timeout: 1200 });
     await page.locator('input[value=bolhas]').check();
     const cards = page.locator('.choices input');
     await cards.first().focus();
@@ -60,6 +62,9 @@ test('folgas reais com a lua e o rótulo de simulação, teclado, alvos e contra
     });
     const v = { width, height, blocked };
     for (const center of [true, false]) {
+      const basket = new Basket(v, center);
+      for (const b of [basket.origin, basket.left, basket.right, ...basket.end])
+        expect(free(v, b)).toBe(true);
       const fog = new Fog(v, center);
       for (let i = 0; i < 4; i++) {
         const t = i * 1600;
