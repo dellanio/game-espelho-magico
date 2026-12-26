@@ -10,18 +10,23 @@ const away = fakeHand({ x: 20, y: 5, size: 25 });
 
 describe('contato com área da mão', () => {
   it('inclui ponta, trecho entre articulações, centro da palma e punho', () => {
-    for (const p of [[400,200], [404,245], [435,335], [435,395]]) {
+    for (const p of [
+      [400, 200],
+      [404, 245],
+      [435, 335],
+      [435, 395],
+    ]) {
       expect(touches(open, circle(p[0], p[1]))).toBe(true);
     }
   });
   it('não preenche vazios nem inventa contato fora da mão', () => {
-    expect(touches(open, circle(354,202))).toBe(false);
-    expect(touches(open, circle(500,430))).toBe(false);
+    expect(touches(open, circle(354, 202))).toBe(false);
+    expect(touches(open, circle(500, 430))).toBe(false);
   });
   it('aceita esquerda e direita fechadas', () => {
-    for (const side of ['left','right'] as const) {
-      const fist = fakeHand({ x:400, y:200, size:100, pose:'fist', side });
-      expect(touches(fist, circle(side === 'left' ? 365 : 435,335))).toBe(true);
+    for (const side of ['left', 'right'] as const) {
+      const fist = fakeHand({ x: 400, y: 200, size: 100, pose: 'fist', side });
+      expect(touches(fist, circle(side === 'left' ? 365 : 435, 335))).toBe(true);
     }
   });
 });
@@ -57,19 +62,19 @@ describe('uma bolha de cada vez', () => {
   });
   it('mudar tamanho ou retomar não produz contato artificial', () => {
     const game = new BubbleGame(screen);
-    game.resetView({width:360, height:480},true);
-    const { x,y,radius } = game.bubble;
+    game.resetView({ width: 360, height: 480 }, true);
+    const { x, y, radius } = game.bubble;
     expect(x).toBe(180);
-    expect(y+radius).toBeLessThan(480);
+    expect(y + radius).toBeLessThan(480);
     expect(game.step(0, [handAt(game.bubble)])).toBe(false);
-    game.step(1,[away]);
-    expect(game.step(2,[handAt(game.bubble)])).toBe(true);
+    game.step(1, [away]);
+    expect(game.step(2, [handAt(game.bubble)])).toBe(true);
   });
   it('se os três lugares estiverem cobertos, não gera uma sequência automática', () => {
     const game = new BubbleGame(screen);
-    const all = [300,500,700].map((x,i) => handAt({...game.bubble,x},i));
+    const all = [300, 500, 700].map((x, i) => handAt({ ...game.bubble, x }, i));
     game.step(0, all);
-    for(let i=1;i<5;i++) expect(game.step(i*900,all)).toBe(false);
+    for (let i = 1; i < 5; i++) expect(game.step(i * 900, all)).toBe(false);
   });
 });
 

@@ -47,14 +47,16 @@ export function cameraErrorMessage(error: unknown): CameraProblem {
   }
 }
 
-
 /** Uma instância por abertura. Nunca reaproveitar uma permissão que chegou depois do fim. */
 export class Camera {
   onProblem: (problem: CameraProblem | null) => void = () => {};
   private stream?: MediaStream;
   private stopped = false;
 
-  constructor(private readonly video: HTMLVideoElement, private readonly preferred?: string) {}
+  constructor(
+    private readonly video: HTMLVideoElement,
+    private readonly preferred?: string,
+  ) {}
 
   async start(): Promise<void> {
     if (this.stopped) return;
@@ -66,12 +68,14 @@ export class Camera {
       const stream = await devices.getUserMedia({
         audio: false,
         video: {
-          width: { ideal: width }, height: { ideal: height }, frameRate: { ideal: frameRate },
+          width: { ideal: width },
+          height: { ideal: height },
+          frameRate: { ideal: frameRate },
           ...(preferred ? { deviceId: { ideal: preferred } } : {}),
         },
       });
       if (this.stopped) {
-        stream.getTracks().forEach(track => track.stop());
+        stream.getTracks().forEach((track) => track.stop());
         return;
       }
       this.stream = stream;
@@ -96,8 +100,8 @@ export class Camera {
   stop(): void {
     this.stopped = true;
     if (!this.stream) return;
-    this.stream.getVideoTracks().forEach(track => track.removeEventListener('ended', this.disconnected));
-    this.stream.getTracks().forEach(track => track.stop());
+    this.stream.getVideoTracks().forEach((track) => track.removeEventListener('ended', this.disconnected));
+    this.stream.getTracks().forEach((track) => track.stop());
     this.stream = undefined;
     this.video.pause();
     this.video.srcObject = null;

@@ -28,7 +28,10 @@ export class HandTracker {
   private captured: number | undefined;
   private sentCaptured: number | undefined;
 
-  constructor(private readonly video: HTMLVideoElement, delegate: Delegate = 'GPU') {
+  constructor(
+    private readonly video: HTMLVideoElement,
+    delegate: Delegate = 'GPU',
+  ) {
     this.delegate = delegate;
     if (!video.requestVideoFrameCallback) throw new Error('Vídeo incompatível');
     this.worker = this.startWorker();

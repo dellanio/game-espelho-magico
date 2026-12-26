@@ -68,24 +68,24 @@ function show(next: State, problem?: CameraProblem) {
   const panel = element('#notice');
   if (state === 'home' || state === 'playing') {
     panel.hidden = true;
-    (playing ? pause : start).focus({ preventScroll:true });
+    (playing ? pause : start).focus({ preventScroll: true });
     return;
   }
   panel.hidden = false;
-  const [title,detail,label] = panels[state];
+  const [title, detail, label] = panels[state];
   element('#message').textContent = problem?.title ?? title;
   element('#detail').textContent = problem?.help ?? detail;
   action.hidden = !label;
   element('#action span').textContent = label;
   finish.hidden = state === 'ended';
-  (label ? action : finish).focus({ preventScroll:true });
+  (label ? action : finish).focus({ preventScroll: true });
 }
 
 function layout() {
-  const ratio = Math.min(window.devicePixelRatio || 1,2);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(innerWidth * ratio);
   canvas.height = Math.round(innerHeight * ratio);
-  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   hands = [];
   smoother.reset();
 }
@@ -93,8 +93,8 @@ function layout() {
 function frame(now: number) {
   if (state !== 'playing') return;
   if (pacer.shouldDraw(now)) {
-    if (game.step(now,hands)) sound.pop();
-    draw(ctx,game,now,systemMotion.matches || reduce.checked,simulation.checked ? hands[0] : undefined);
+    if (game.step(now, hands)) sound.pop();
+    draw(ctx, game, now, systemMotion.matches || reduce.checked, simulation.checked ? hands[0] : undefined);
   }
   animation = requestAnimationFrame(frame);
 }
@@ -115,7 +115,7 @@ function release() {
   sound.close();
   hands = [];
   smoother.reset();
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
 function interrupt(next: 'paused' | 'ended' | 'error', problem?: CameraProblem) {
@@ -136,19 +136,19 @@ async function openCamera(current: HandTracker) {
   element('#detail').textContent = 'Permita o uso da câmera. A imagem fica só neste dispositivo.';
   const devices = await navigator.mediaDevices?.enumerateDevices().catch(() => []);
   if (tracker !== current) return;
-  const capture = new Camera(video,chooseCamera(devices ?? []));
+  const capture = new Camera(video, chooseCamera(devices ?? []));
   camera = capture;
-  capture.onProblem = problem => {
+  capture.onProblem = (problem) => {
     if (capture !== camera) return;
-    if (problem) interrupt('error',problem);
-    else if (state === 'loading') timeout = window.setTimeout(trackingError,15000);
+    if (problem) interrupt('error', problem);
+    else if (state === 'loading') timeout = window.setTimeout(trackingError, 15000);
   };
   await capture.start();
 }
 
 function begin() {
-  if (state === 'home') game = new BubbleGame(dimensions(),centered.checked);
-  else game.resetView(dimensions(),centered.checked);
+  if (state === 'home') game = new BubbleGame(dimensions(), centered.checked);
+  else game.resetView(dimensions(), centered.checked);
   layout();
   pacer = new FramePacer();
   sound.unlock();
@@ -159,12 +159,14 @@ function begin() {
     return;
   }
   try {
-    const current = new HandTracker(video,delegate);
+    const current = new HandTracker(video, delegate);
     tracker = current;
-    timeout = window.setTimeout(trackingError,30000);
-    current.onReady = () => { void openCamera(current); };
+    timeout = window.setTimeout(trackingError, 30000);
+    current.onReady = () => {
+      void openCamera(current);
+    };
     current.onError = trackingError;
-    current.onResult = result => {
+    current.onResult = (result) => {
       if (!video.videoWidth || !video.videoHeight) return;
       if (state === 'loading') {
         layout();
@@ -175,8 +177,8 @@ function begin() {
       clearTimeout(timeout);
       timeout = window.setTimeout(trackingError, 6000);
       const size = { width: video.videoWidth, height: video.videoHeight };
-      hands = smoother.update(result.hands,result.time,size,dimensions()).hands;
-      pacer.handResult(performance.now(),current.latency);
+      hands = smoother.update(result.hands, result.time, size, dimensions()).hands;
+      pacer.handResult(performance.now(), current.latency);
     };
   } catch {
     trackingError();
@@ -188,11 +190,16 @@ function syncSound() {
   volume.value = String(level);
   element('output').textContent = level + '%';
   mute.title = level ? 'Silenciar' : 'Ativar som';
-  mute.setAttribute('aria-label',mute.title);
+  mute.setAttribute('aria-label', mute.title);
   mute.querySelector('use')!.setAttribute('href', level ? '#speaker' : '#mute');
 }
-sound.onUnavailable = () => { element('#audio-warning').hidden = false; };
-volume.oninput = () => { sound.setLevel(volume.valueAsNumber); syncSound(); };
+sound.onUnavailable = () => {
+  element('#audio-warning').hidden = false;
+};
+volume.oninput = () => {
+  sound.setLevel(volume.valueAsNumber);
+  syncSound();
+};
 mute.onclick = () => {
   sound.toggle();
   if (state === 'playing') sound.unlock();
@@ -200,7 +207,7 @@ mute.onclick = () => {
 };
 
 function mode() {
-  document.body.classList.toggle('simulated',simulation.checked);
+  document.body.classList.toggle('simulated', simulation.checked);
   element('#privacy').textContent = simulation.checked
     ? 'Sem câmera. Use o mouse ou o toque.'
     : 'A imagem fica só neste dispositivo.';
@@ -213,7 +220,7 @@ function motion() {
   if (systemMotion.matches) reduce.checked = true;
 }
 motion();
-systemMotion.addEventListener('change',motion);
+systemMotion.addEventListener('change', motion);
 
 settings.onclick = () => {
   if (state === 'playing') interrupt('paused');
@@ -226,19 +233,21 @@ tryDemo.onclick = () => {
   mode();
   begin();
 };
-action.onclick = () => state === 'ended' ? show('home') : begin();
+action.onclick = () => (state === 'ended' ? show('home') : begin());
 pause.onclick = () => interrupt('paused');
 finish.onclick = element('#stop').onclick = () => interrupt('ended');
 
-document.addEventListener('keydown', event => {
+document.addEventListener('keydown', (event) => {
   if (dialog.open) return;
   if (event.key === 'Escape' && (state === 'playing' || state === 'loading')) interrupt('paused');
 });
 function suspend() {
   if (state === 'playing' || state === 'loading') interrupt('paused');
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
-window.addEventListener('pagehide',suspend);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) suspend();
+});
+window.addEventListener('pagehide', suspend);
 window.addEventListener('resize', () => {
   if (state !== 'playing' && state !== 'loading') return;
   layout();
@@ -247,17 +256,21 @@ window.addEventListener('resize', () => {
 
 function pointer(event: PointerEvent) {
   if (state !== 'playing' || !simulation.checked) return;
-  hands = [fakeHand({ x:event.clientX, y:event.clientY, size:Math.min(88,innerWidth*.12,innerHeight*.14) })];
+  hands = [
+    fakeHand({ x: event.clientX, y: event.clientY, size: Math.min(88, innerWidth * 0.12, innerHeight * 0.14) }),
+  ];
 }
 canvas.onpointermove = pointer;
-canvas.onpointerdown = event => {
+canvas.onpointerdown = (event) => {
   if (!simulation.checked || state !== 'playing') return;
   pointer(event);
   // Um toque curto pode começar e terminar entre dois desenhos.
   if (game.step(performance.now(), hands)) sound.pop();
 };
-canvas.onpointerleave = canvas.onpointercancel = () => { if (simulation.checked) hands = []; };
-canvas.onpointerup = event => {
+canvas.onpointerleave = canvas.onpointercancel = () => {
+  if (simulation.checked) hands = [];
+};
+canvas.onpointerup = (event) => {
   if (!simulation.checked || event.pointerType === 'mouse') return;
   hands = [];
   game.releasePointer();

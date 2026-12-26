@@ -7,11 +7,14 @@ afterEach(() => vi.unstubAllGlobals());
 
 function capture() {
   const track = Object.assign(new EventTarget(), {
-    stop: vi.fn(), getSettings: () => ({ deviceId: 'integrada' }), readyState: 'live',
+    stop: vi.fn(),
+    getSettings: () => ({ deviceId: 'integrada' }),
+    readyState: 'live',
   });
   const stream = { getVideoTracks: () => [track], getTracks: () => [track] };
   const devices = Object.assign(new EventTarget(), {
-    getUserMedia: vi.fn().mockResolvedValue(stream), enumerateDevices: async () => [],
+    getUserMedia: vi.fn().mockResolvedValue(stream),
+    enumerateDevices: async () => [],
   });
   vi.stubGlobal('navigator', { mediaDevices: devices });
   const video = { srcObject: null, play: vi.fn(), pause: vi.fn() };
@@ -55,14 +58,16 @@ describe('câmera por sessão', () => {
 function setupTracker() {
   const workers: MockWorker[] = [];
   class MockWorker {
-    constructor(){ workers.push(this); }
+    constructor() {
+      workers.push(this);
+    }
     onmessage = (_: { data: FromWorker }) => {};
     postMessage = vi.fn();
     terminate = vi.fn();
   }
-  vi.stubGlobal('Worker',MockWorker);
-  vi.stubGlobal('document',{ baseURI: 'http://localhost:5175/' });
-  const video = { requestVideoFrameCallback: vi.fn(()=>4), cancelVideoFrameCallback:vi.fn() };
+  vi.stubGlobal('Worker', MockWorker);
+  vi.stubGlobal('document', { baseURI: 'http://localhost:5175/' });
+  const video = { requestVideoFrameCallback: vi.fn(() => 4), cancelVideoFrameCallback: vi.fn() };
   const tracker = new HandTracker(video as unknown as HTMLVideoElement);
   tracker.onError = vi.fn();
   return { workers, video, tracker };
@@ -73,23 +78,23 @@ describe('processamento da câmera', () => {
     const { workers, video, tracker } = setupTracker();
     tracker.onResult = vi.fn();
     tracker.stop();
-    workers[0].onmessage?.({data:{type:'result', hands:[], time:0}});
+    workers[0].onmessage?.({ data: { type: 'result', hands: [], time: 0 } });
     expect(tracker.onResult).not.toHaveBeenCalled();
     expect(workers[0].terminate).toHaveBeenCalledOnce();
     expect(video.cancelVideoFrameCallback).toHaveBeenCalledWith(4);
   });
   it('só tenta CPU automaticamente durante a preparação', () => {
     const { workers, tracker } = setupTracker();
-    workers[0].onmessage({data:{type:'error', message:'GPU'}});
+    workers[0].onmessage({ data: { type: 'error', message: 'GPU' } });
     expect(workers).toHaveLength(2);
     expect(tracker.delegate).toBe('CPU');
-    workers[1].onmessage({data:{type:'error', message:'CPU'}});
+    workers[1].onmessage({ data: { type: 'error', message: 'CPU' } });
     expect(tracker.onError).toHaveBeenCalledOnce();
   });
   it('em jogo, falha da GPU não inicia outro download', () => {
     const { workers, tracker } = setupTracker();
-    workers[0].onmessage({data:{type:'ready'}});
-    workers[0].onmessage({data:{type:'error', message:'GPU'}});
+    workers[0].onmessage({ data: { type: 'ready' } });
+    workers[0].onmessage({ data: { type: 'error', message: 'GPU' } });
     expect(workers).toHaveLength(1);
     expect(tracker.onError).toHaveBeenCalledOnce();
   });
