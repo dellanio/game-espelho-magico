@@ -21,8 +21,11 @@
 | Movimento e visual | Capturas e comportamento conferidos em diferentes tamanhos. As cópias de Animate e Review Animations não estavam acessíveis na nuvem. A auditoria Impeccable permanece no computador do responsável. |
 | Pacote | Arquivo ZIP extraído e exercitado com Node 24 em Linux, inclusive simulação e mídia sintética, sem acesso externo. O atalho de Windows não foi executado neste ambiente. |
 
-## Pendências
+## Entrega no GitHub
 
-1. O envio da branch e a abertura do PR dependem de autenticação de escrita no GitHub. O GitHub recusou a credencial desta sessão. O arquivo Git da entrega contém todo o histórico da branch.
-2. [Teste no computador do responsável](testes/fase-1.md) para conferir câmera física, conforto do som e alcance dos movimentos. O vídeo sintético valida a integração, mas não mede reconhecimento em iluminação real.
-3. A próxima fase da [especificação](superpowers/specs/2026-12-26-espelho-magico.md) é Imitar. Nenhum modo posterior entrou no escopo de Bolhas.
+A branch `fase-1-bolhas` foi enviada e o [PR #1](https://github.com/dellanio/game-espelho-magico/pull/1) foi aberto para a `main`. A prévia do Codex Cloud é privada. Para testar o jogo a partir do código público, siga o [roteiro da fase](testes/fase-1.md).
+
+## Próximos passos
+
+1. Conferir a câmera física, o conforto do som e o alcance dos movimentos no computador do responsável. O vídeo sintético valida a integração, mas não mede reconhecimento em iluminação real.
+2. A próxima fase da [especificação](superpowers/specs/2026-12-26-espelho-magico.md) é Imitar. Nenhum modo posterior entrou no escopo de Bolhas.

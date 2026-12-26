@@ -6,7 +6,7 @@ O objetivo é verificar no seu computador se o toque corresponde à posição da
 
 **Pacote pronto.** Extraia o ZIP inteiro. Com Node 24 instalado, abra o terminal dentro da pasta extraída e rode `node scripts/jogar.mjs`. Acesse [o jogo](http://127.0.0.1:5175/) ou a [simulação](http://127.0.0.1:5175/?simulado). No Windows também é possível usar `Jogar.cmd`. Não abra o HTML diretamente. O servidor serve apenas a pasta compilada na máquina local.
 
-**Pelo repositório.** Quando a branch estiver no GitHub, use o terminal na pasta do jogo. Preserve eventuais alterações locais antes de trocar de branch.
+**Pelo repositório.** Use o terminal na pasta do jogo. Preserve eventuais alterações locais antes de trocar de branch.
 
 ```sh
 git fetch origin
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-**Pelo arquivo Git.** Se a branch ainda estiver apenas no arquivo de entrega, abra o terminal em uma pasta com o arquivo `espelho-magico-fase-1.bundle` e use
+**Pelo arquivo Git.** Para usar a cópia de entrega, abra o terminal na pasta com o arquivo `espelho-magico-fase-1.bundle` e execute
 
 ```sh
 git clone -b fase-1-bolhas ./espelho-magico-fase-1.bundle espelho-magico-bolhas
