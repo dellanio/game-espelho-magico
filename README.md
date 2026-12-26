@@ -9,16 +9,16 @@ Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A crian�
 ## Brincadeiras
 
 - **Bolhas** — toque na bolha com qualquer parte da mão, inclusive fechada. Ela espera até o toque. Para diminuir o deslocamento, escolha **Manter no centro** nos ajustes.
-- **Imitar** — levante a mão ou acene de um lado para o outro com a lontrinha. Use os dois botões no canto inferior direito para repetir ou avançar.
+- **[Imitar](docs/previas/patinhas.jpg)** — levante a mão, acene, abaixe, leve para um lado ou desenhe uma roda no ar. Uma patinha igual à da lontra acompanha cada palma. A seta lembra o gesto e a lontrinha espera. Use os dois botões no canto inferior direito para repetir ou avançar.
 - **Olhar junto** — acompanhe a pata da lontrinha. Um peixe ou uma estrela aparece no lado indicado. O toque é opcional. O jogo não mede o olhar.
 
 ## Jogar com um adulto
 
 Escolha uma ilustração para ver a brincadeira no espelho. A prévia é silenciosa e funciona com a câmera desligada. Use o botão na moldura para pausar e retomar. A redução de movimento deixa a prévia parada e retira as gotas do estouro das bolhas.
 
-Quando quiser começar, clique em **Jogar**. Autorize apenas o vídeo. Para usar o mouse ou deslizar o dedo na tela, selecione **Usar mouse ou toque** antes de iniciar. Em Imitar, mova o ponteiro para cima e depois, na próxima pose, para um lado e de volta.
+Quando quiser começar, clique em **Jogar**. Autorize apenas o vídeo. Para usar o mouse ou deslizar o dedo na tela, selecione **Usar mouse ou toque** antes de iniciar. Em Imitar, o ponteiro move a patinha. O aceno pode começar para qualquer lado e a roda pode ser oval, em qualquer sentido. Para ocultar o desenho sobre a mão, desmarque **Patinhas em Imitar** na engrenagem. O gesto continua funcionando.
 
-A engrenagem abre o [painel do adulto](docs/previas/painel.jpg). O som começa em 10% e pode ser desligado. Escolha cores, ritmo, redução de movimento e duração livre ou de 2, 5 e 10 minutos. A lua avisa quando faltam 15 segundos. O botão **+** prolonga a sessão por dois minutos. A pausa não consome tempo. **Pronto** aplica os ajustes e **Cancelar** desfaz as alterações. Recarregar a página restaura os padrões.
+A engrenagem abre o [painel do adulto](docs/previas/ajustes-patinhas.jpg). O som começa em 10% e pode ser desligado. Escolha cores, ritmo, redução de movimento e duração livre ou de 2, 5 e 10 minutos. A lua avisa quando faltam 15 segundos. O botão **+** prolonga a sessão por dois minutos. A pausa não consome tempo. **Pronto** aplica os ajustes e **Cancelar** desfaz as alterações. Recarregar a página restaura os padrões.
 
 Use a pausa ou Esc para interromper. A câmera também desliga ao ocultar a aba, abrir os ajustes durante a partida ou encerrar. Para retomar, escolha **Continuar**. Para iniciar outra brincadeira com as mesmas preferências, use **Trocar de brincadeira** na pausa.
 

@@ -51,3 +51,13 @@ A primeira conferência encontrou um corte na tela de 320 × 568 e uma sobreposi
 A revisão independente conferiu o código e sete capturas. A ponta da pata passava à direita da estrela em Olhar junto. Corrigimos o ângulo e incluímos uma conferência geométrica das poses animada e fixa. O controle de pausa da prévia sai da página com o espelho, para evitar ambiguidade com a pausa da partida.
 
 **Verificação.** Passaram 42 testes unitários e 40 de navegador, a conferência de tipos e a compilação. A simulação percorreu 29 tamanhos de tela, a troca de orientação e as paletas sem solicitar arquivos após a abertura. A sessão de Imitar com 65 segundos de vídeo sintético também não fez requisições durante a partida. A câmera da família, o conforto presencial e a auditoria local com Impeccable ainda precisam de conferência.
+
+## 7 · Cinco movimentos em Imitar
+
+`fase-7-patinhas` · [Roteiro](testes/fase-7.md) · [Prévia](previas/patinhas.jpg) · [Especificação](superpowers/specs/2026-12-26-patinhas.md) · [Plano](superpowers/plans/2026-12-26-patinhas.md)
+
+A lontra convida a levantar, acenar, abaixar, estender e fazer uma roda. A seta fica visível durante a espera. A mesma patinha da demonstração acompanha o centro de cada palma. A opção **Patinhas em Imitar** pode ocultá-la. O jogo usa o modelo original e pontos já espelhados. Os trechos usados para reconhecer a roda ficam somente na memória durante o gesto e são descartados na perda da mão, pausa, troca ou saída.
+
+A revisão independente identificou uma roda ampla que falhava quando o rastreio produzia muitos pontos e a sobreposição do coração com o botão de encerrar em 320 × 480. A correção preserva a forma da volta ao compactar os pontos e reserva espaço para o coração e a seta. O teste de roda repete o movimento com até 1.600 passos. O sorriso mantém o movimento da demonstração em curso.
+
+**Verificação.** Passaram 56 testes unitários e 44 de navegador, a verificação de tipos e a compilação. O ciclo completo funcionou com mouse e também com toque simulado em 375 × 667 no ritmo lento, sem som e com movimento reduzido. Dois conjuntos de pontos sintéticos confirmaram a posição das patinhas e a remoção ao perder as mãos. Separadamente, o modelo original rodou com vídeo sintético durante 65 segundos sem requisições na partida. A segunda revisão confirmou as duas correções. O teste presencial e a auditoria local com Impeccable seguem pendentes.
