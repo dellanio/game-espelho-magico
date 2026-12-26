@@ -29,6 +29,7 @@ const volume = element<HTMLInputElement>('#volume');
 const sound = new BubbleSound();
 const mute = element('#sound');
 const finish = element('#finish');
+const tryDemo = element('#try-demo');
 const action = element('#action');
 const start = element('#start');
 const pause = element('#pause');
@@ -63,6 +64,7 @@ function show(next: State, problem?: CameraProblem) {
   video.hidden = simulation.checked;
   element('#simulate-option').hidden = state !== 'home';
   settings.hidden = state === 'loading';
+  tryDemo.hidden = state !== 'error';
   const panel = element('#notice');
   if (state === 'home' || state === 'playing') {
     panel.hidden = true;
@@ -124,7 +126,7 @@ function interrupt(next: 'paused' | 'ended' | 'error', problem?: CameraProblem) 
 function trackingError() {
   if (tracker?.delegate === 'GPU') delegate = 'CPU';
   interrupt('error', {
-    title: 'O espelho não abriu',
+    title: state === 'playing' ? 'O espelho parou' : 'O espelho não abriu',
     help: 'Confira se o modelo da mão está disponível e tente de novo com o Chrome ou Edge atualizado.',
   });
 }
@@ -152,6 +154,7 @@ function begin() {
   sound.unlock();
   show('loading');
   if (simulation.checked) {
+    game.releasePointer();
     playing();
     return;
   }
@@ -163,7 +166,14 @@ function begin() {
     current.onError = trackingError;
     current.onResult = result => {
       if (!video.videoWidth || !video.videoHeight) return;
-      if (state === 'loading') playing();
+      if (state === 'loading') {
+        layout();
+        if (result.hands.length) game.resetView(dimensions(), centered.checked);
+        playing();
+      }
+      // Quadros sem mãos também confirmam que o motor segue respondendo.
+      clearTimeout(timeout);
+      timeout = window.setTimeout(trackingError, 6000);
       const size = { width: video.videoWidth, height: video.videoHeight };
       hands = smoother.update(result.hands,result.time,size,dimensions()).hands;
       pacer.handResult(performance.now(),current.latency);
@@ -211,6 +221,11 @@ settings.onclick = () => {
 };
 dialog.onclose = () => settings.focus();
 start.onclick = begin;
+tryDemo.onclick = () => {
+  simulation.checked = true;
+  mode();
+  begin();
+};
 action.onclick = () => state === 'ended' ? show('home') : begin();
 pause.onclick = () => interrupt('paused');
 finish.onclick = element('#stop').onclick = () => interrupt('ended');
@@ -225,7 +240,7 @@ function suspend() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
 window.addEventListener('pagehide',suspend);
 window.addEventListener('resize', () => {
-  if (state !== 'playing') return;
+  if (state !== 'playing' && state !== 'loading') return;
   layout();
   game.resetView(dimensions(), centered.checked);
 });
@@ -234,6 +249,16 @@ function pointer(event: PointerEvent) {
   if (state !== 'playing' || !simulation.checked) return;
   hands = [fakeHand({ x:event.clientX, y:event.clientY, size:Math.min(88,innerWidth*.12,innerHeight*.14) })];
 }
-canvas.onpointerdown = canvas.onpointermove = pointer;
+canvas.onpointermove = pointer;
+canvas.onpointerdown = event => {
+  if (!simulation.checked || state !== 'playing') return;
+  pointer(event);
+  // Um toque curto pode começar e terminar entre dois desenhos.
+  if (game.step(performance.now(), hands)) sound.pop();
+};
 canvas.onpointerleave = canvas.onpointercancel = () => { if (simulation.checked) hands = []; };
-canvas.onpointerup = event => { if (event.pointerType !== 'mouse') hands = []; };
+canvas.onpointerup = event => {
+  if (!simulation.checked || event.pointerType === 'mouse') return;
+  hands = [];
+  game.releasePointer();
+};

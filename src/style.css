@@ -65,7 +65,7 @@ h1 {
 }
 h1 span {
   display: block;
-  -webkit-text-stroke: .13em var(--paper);
+  -webkit-text-stroke: .17em var(--paper);
   paint-order: stroke fill;
 }
 h1 span + span { color: #04877f; }
@@ -140,6 +140,12 @@ h2 { font: 625 clamp(36px, 6vmin, 58px)/1.08 var(--round); }
 #detail { margin-top: 16px; }
 .panel .primary { font-size: clamp(23px, 3.8vmin, 30px); margin-top: 32px; }
 .flat { margin-top: 22px; font: 550 22px/1.2 var(--round); }
+#try-demo {
+  border: 2px solid #8bcbc6;
+  font: 800 18px/1.3 'Nunito Variable', sans-serif;
+  padding: 10px 22px;
+}
+#try-demo:not([hidden]) + #finish { margin-top: 4px; }
 dialog { max-height: 92dvh; text-align: left; }
 dialog::backdrop { background: #103c4b63; }
 dialog .round { box-shadow: none; background: #def5ee; width: 48px; height: 48px; }

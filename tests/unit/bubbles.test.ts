@@ -72,3 +72,22 @@ describe('uma bolha de cada vez', () => {
     for(let i=1;i<5;i++) expect(game.step(i*900,all)).toBe(false);
   });
 });
+
+it('perder a leitura exatamente no reaparecimento não libera novo toque no mesmo local', () => {
+  const game = new BubbleGame(screen, true);
+  const hand = [handAt(game.bubble)];
+  expect(game.step(0, hand)).toBe(true);
+  game.step(900, []);
+  expect(game.step(950, hand)).toBe(false);
+  game.step(1050, [away]);
+  expect(game.step(1150, hand)).toBe(true);
+});
+
+it('sair da bolha antes de perder a leitura permite novo toque no centro', () => {
+  const game = new BubbleGame(screen, true);
+  const hand = [handAt(game.bubble)];
+  game.step(0, hand);
+  game.step(400, [away]);
+  game.step(900, []);
+  expect(game.step(950, hand)).toBe(true);
+});

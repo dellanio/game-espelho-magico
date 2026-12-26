@@ -60,13 +60,22 @@ export class BubbleGame {
   }
 
   private next(hands: Hand[]): void {
+    const lastSlot = this.slot;
+    const lastCovered = this.covered;
     for (let i = 0; i < (this.centered ? 1 : SLOTS.length); i++) {
       this.slot = this.centered ? 0 : (this.slot + 1) % SLOTS.length;
       this.bubble = this.place(this.slot);
-      this.covered = hands.some(h => touches(h, this.bubble));
+      // Uma leitura perdida não prova que a mão saiu do alvo.
+      this.covered = hands.length ? hands.some(h => touches(h, this.bubble))
+        : this.slot === lastSlot && lastCovered;
       if (!this.covered) break;
     }
     this.phase = 'ready';
+  }
+
+  /** Levantar o dedo no modo de toque é uma saída explícita. */
+  releasePointer() {
+    this.covered = false;
   }
 
   progress(now: number): number {
@@ -76,6 +85,7 @@ export class BubbleGame {
   /** true apenas no quadro em que a bolha foi tocada. */
   step(now: number, hands: Hand[]): boolean {
     if (this.phase !== 'ready') {
+      if (hands.length) this.covered = hands.some(h => touches(h, this.bubble));
       const age = now - this.burstAt;
       if (age >= POP_MS + REST_MS) this.next(hands);
       else if (age >= POP_MS) this.phase = 'waiting';

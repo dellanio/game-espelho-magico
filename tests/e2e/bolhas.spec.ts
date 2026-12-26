@@ -141,3 +141,89 @@ for (const [width,height] of [[375,667],[768,1024],[812,375],[1920,1080]]) {
     await bubble(page,'popping');
   });
 }
+
+test.describe('interação por toque', () => {
+  test.use({ hasTouch: true });
+  test('um toque curto não se perde entre quadros', async ({page}) => {
+    await page.goto('/?simulado');
+    await button(page,'Jogar').click();
+    await page.touchscreen.tap(640,396);
+    await bubble(page,'popping');
+  });
+});
+
+async function hidePage(page: Page) {
+  await page.evaluate(() => {
+    Object.defineProperty(document,'hidden',{value:true, configurable:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    Reflect.deleteProperty(document, 'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
+
+test('ocultar a aba cancela a abertura e não reinicia ao voltar', async ({page})=>{
+  await page.goto('/');
+  await button(page,'Jogar').click();
+  await hidePage(page);
+  await state(page,'paused');
+  expect(await page.locator('video').evaluate(v=>(v as HTMLVideoElement).srcObject)).toBeNull();
+});
+
+test('ocultar durante o jogo desliga a câmera e a retomada sem recursos locais oferece nova tentativa', async ({page,context})=>{
+  await page.goto('/');
+  await button(page,'Jogar').click();
+  await state(page,'playing');
+  await hidePage(page);
+  await state(page,'paused');
+  expect(await page.locator('video').evaluate(v=>(v as HTMLVideoElement).srcObject)).toBeNull();
+  await context.route('**/*', route => route.abort('internetdisconnected'));
+  await context.setOffline(true);
+  await button(page,'Continuar').click();
+  await state(page,'error');
+  await expect(button(page,'Tentar de novo')).toBeVisible();
+  expect(await page.locator('video').evaluate(v=>(v as HTMLVideoElement).srcObject)).toBeNull();
+});
+
+test('girar a tela durante a preparação mantém proporção e centralização', async ({page}) => {
+  await page.goto('/');
+  await button(page,'Jogar').click();
+  await page.setViewportSize({width:720,height:1024});
+  await state(page,'playing');
+  await expect(page.locator('canvas')).toHaveAttribute('width','720');
+  await expect(page.locator('canvas')).toHaveAttribute('height','1024');
+});
+
+test('processamento travado interrompe a captura sem esperar por outra imagem', async ({page}) => {
+  await page.goto('/');
+  await button(page,'Jogar').click();
+  await state(page,'playing');
+  await page.evaluate(() => {
+    window.createImageBitmap = () => new Promise<ImageBitmap>(()=>{});
+  });
+  await state(page,'error');
+  expect(await page.locator('video').evaluate(v=>(v as HTMLVideoElement).srcObject)).toBeNull();
+  await expect(button(page,'Tentar de novo')).toBeVisible();
+});
+
+test('se a câmera não está disponível, somente o adulto pode escolher a simulação', async ({page})=>{
+  await page.addInitScript(()=>{
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('', 'NotFoundError'); };
+  });
+  await page.goto('/');
+  await button(page,'Jogar').click();
+  await expect(page.getByRole('heading',{name:'Nenhuma câmera encontrada'})).toBeVisible();
+  await state(page,'error');
+  await button(page,'Testar sem câmera').click({timeout:2000});
+  await expect(page.getByText('Simulação', {exact:true})).toBeVisible();
+  await page.mouse.move(640,396);
+  await bubble(page,'popping');
+});
+
+test('dá para tocar no mesmo lugar depois de pausar e retomar a simulação', async ({page})=>{
+  await page.goto('/?simulado');
+  await button(page,'Jogar').click();
+  await button(page,'Pausar').click();
+  await button(page,'Continuar').click();
+  await page.mouse.move(640,396);
+  await expect(page.locator('canvas')).toHaveAttribute('data-phase','popping',{timeout:1000});
+});
