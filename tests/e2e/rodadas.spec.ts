@@ -7,6 +7,7 @@ test('todos os cartões e novo início em cada janela', async ({ page }) => {
   await expect(page.locator('option[value=mist]')).toHaveText('Brisa');
   for (const [width, height] of windows) {
     await page.setViewportSize({ width, height });
+    await expect(page.locator('#quick-demo')).toBeInViewport({ ratio: 1, timeout: 1200 });
     await page.locator('input[value=bolhas]').check();
     const cards = page.locator('.choices input');
     await cards.first().focus();
