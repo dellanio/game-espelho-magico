@@ -74,3 +74,16 @@ Quatro descobertas, despedida de cinco segundos e [roteiro de câmera](testes/fa
 - A revisão independente levou ao descarte das últimas posições na pausa e na descoberta, a uma alternativa de áudio para navegadores sem suporte à retenção de ganho e a ajustes na máscara do cavalo-marinho e na prévia.
 
 **Verificação.** Instalação limpa, tipos, compilação e 67 testes unitários e 53 de navegador passaram, sem casos pulados. Conferimos as capturas, as três paletas, fundos claros e escuros, a navegação por teclado, o fim da câmera sintética e 65 segundos sem requisições por brincadeira nova e em Imitar. Aguardamos o teste presencial e a publicação pelo responsável.
+
+## 9 · Cesta
+
+Encoste na estrela ou na concha e leve até a cesta com a mesma figura. A mão pode ficar aberta ou fechada. Veja o [roteiro](testes/fase-9.md).
+
+### Premissas
+
+- O ponteiro acompanha o centro da palma. Os adesivos seguem a mão sem exigir pinça. A zona considera o centro do objeto e preserva a distância da origem.
+- A revisão independente identificou dois casos agora cobertos por testes. As trajetórias automáticas respeitam os controles, e o retorno após uma perda aguarda três segundos sem novo contato, inclusive quando a mão repousa sobre o objeto.
+- No ensaio de câmera, um salto do relógio de teste maior que a validade de uma mão mudou sua identificação. A injeção de pontos passou a manter intervalos menores. As tolerâncias do rastreio de produção foram preservadas.
+- A primeira suíte de navegador passou em 58 casos e revelou o botão de simulação parcialmente fora da tela de 768 × 1024. Reduzimos o espelho no retrato com duas fileiras e acomodamos também a altura de 480 px. A repetição focada passou nos dois casos.
+
+**Verificação.** Instalação limpa, tipos, compilação e 76 testes unitários e 59 de navegador passaram, sem casos pulados. Conferimos as capturas, as três paletas, fundos claros e escuros, a navegação por teclado, o fim da câmera sintética e 65 segundos sem requisições por brincadeira nova e em Imitar. Aguardamos o teste presencial e a publicação pelo responsável.

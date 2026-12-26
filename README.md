@@ -12,6 +12,7 @@ Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A crian�
 - **[Imitar](docs/previas/patinhas.jpg)** — levante a mão, acene, abaixe, leve para um lado ou desenhe uma roda no ar. Uma patinha igual à da lontra acompanha cada palma. A seta lembra o gesto e a lontrinha espera. Use os dois botões no canto inferior direito para repetir ou avançar.
 - **Olhar junto** — acompanhe a pata da lontrinha. Um peixe ou uma estrela aparece no lado indicado. O toque é opcional. O jogo não mede o olhar.
 - **[Névoa](docs/testes/fase-8.md)** — passe a mão pela névoa para encontrar quatro bichinhos. Ao final, eles aparecem juntos.
+- **[Cesta](docs/testes/fase-9.md)** — encoste na estrela ou na concha e leve até a cesta com a mesma figura. A mão pode ficar aberta ou fechada.
 
 ## Jogar com um adulto
 

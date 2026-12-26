@@ -21,3 +21,7 @@ Uma seta dourada junto da lontrinha lembra a direção mesmo depois que a demons
 O jardim mantém o espelho à esquerda ou acima. Use quatro cartões por fileira na grade ampla, com a segunda fileira centralizada. Na faixa estreita, exiba cartões inteiros entre setas de 44 px. Preserve o contorno de seleção e o foco. A paleta Brisa usa o valor interno mist.
 
 A [névoa](docs/previas/nevoa/convite.jpg) tem fundo pérola e borda azul. O vulto segue o próprio desenho. Uma abertura nos olhos convida ao gesto. A limpeza tem borda suavizada e acompanha a mão. A trilha desaparece quando disputa espaço com os controles. Na despedida, os quatro adesivos ficam lado a lado.
+
+## Cesta
+
+A cesta baixa de palha tem uma placa clara com três contornos. Cada entrega preenche um deles. A estrela reaproveita a de Olhar junto. A concha violeta tem cinco gomos. O formato distingue as duas mesmo na paleta Brisa. A borda da frente cobre a entrada do objeto e uma pequena mudança de luminosidade indica o lugar correspondente depois de uma volta.
