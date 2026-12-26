@@ -39,3 +39,11 @@ O último cartão mostra **Minha vez** e tem o nome acessível **Minha vez, sua 
 O [cartão](docs/previas/vitrine.webp) reúne os três brinquedos. O espelho demonstra uma entrega silenciosa. Os encaixes de cima lembram cavidades com borda dupla e costura interna. As peças de baixo são um quadrado turquesa, um triângulo dourado e um círculo coral. A silhueta guia a escolha em qualquer paleta.
 
 A peça e seu destino recebem uma borda dourada durante a escolha. A mão desenhada fica atrás das formas. Ao encaixar, a peça sorri e permanece no lugar. Com movimento reduzido, o sorriso aparece sem mudança de escala. A despedida mantém o conjunto montado.
+
+## Natureza e Minha Casa Encantada
+
+A faixa reúne Clássicos, Natureza e Minha Casa Encantada. A categoria ativa tem fundo violeta. O cartão escolhido mantém a borda e o selo de confirmação. Em telas estreitas, alguns títulos aparecem abreviados e o nome acessível permanece completo.
+
+No jardim, os vasos mostram o crescimento das flores. Cada borboleta encontra uma flor. A tinta escolhida recebe uma marca e a borracha tem formato próprio. No aquário, as algas ficam nas bordas e os grãos aparecem quando a mão descansa. O coelho abre a boca para receber o alimento.
+
+Na sala, o pino inicia a marcação. As almofadas mostram orelhas antes da descoberta e corações depois. O gato reage com a expressão e com objetos. O quarto ilustrado só aparece na simulação. Na câmera, o ambiente real continua visível. As duas cenas usam o mesmo sistema de posições na tela.

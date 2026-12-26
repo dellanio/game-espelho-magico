@@ -6,7 +6,9 @@ Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A crian�
 
 ![Jardim do Espelho Mágico com uma faixa de brincadeiras](docs/previas/vitrine.webp)
 
-## Brincadeiras
+## 14 brincadeiras
+
+### Clássicos
 
 - **Bolhas** — toque na bolha com qualquer parte da mão, inclusive fechada. Ela espera até o toque e percorre as nove regiões da tela, uma de cada vez. Para diminuir o deslocamento, escolha **Manter no centro** nos ajustes.
 - **[Imitar](docs/previas/patinhas.jpg)** — levante a mão, acene, abaixe, leve para um lado ou desenhe uma roda no ar. Uma patinha igual à da lontra acompanha cada palma. A seta lembra o gesto e a lontrinha espera. Use os dois botões no canto inferior direito para repetir ou avançar.
@@ -17,6 +19,21 @@ Um jogo para crianças autistas de 2 a 10 anos com um adulto por perto. A crian�
 - **[Minha vez, sua vez](docs/testes/fase-11.md)** — monte o barquinho alternando os lados, em dupla ou sozinho. A peça iluminada vai para o barco ao toque.
 
 Em **Minha vez**, o lado iluminado indica a vez. Se o modelo detectar mais de duas mãos, a peça espera. É possível brincar sozinho. Em **Sons no ar**, as três figuras ficam disponíveis até o encerramento ou o limite de duração.
+
+### [Natureza](docs/previas/casa-encantada/natureza.webp)
+
+- **Borboletas** — descanse a mão para receber a visita. Mude de lugar para chamar a próxima borboleta.
+- **Pintura Mágica** — desenhe sobre o espelho, escolha entre quatro cores e use a borracha. A pintura dura só até encerrar ou trocar de brincadeira.
+- **Jardim Encantado** — aproxime a mão de cada vaso e espere a flor abrir.
+- **Aquário Mágico** — guie o cardume e pare a mão para oferecer comida.
+- **Alimente o Bichinho** — leve a cenoura, a maçã e o morango ao coelhinho, na ordem que quiser.
+
+### [Minha Casa Encantada](docs/previas/casa-encantada/casa.webp)
+
+- **Coelhinhos Escondidos** — procure as orelhas atrás das almofadas e toque em cada esconderijo.
+- **Meu Bichinho Virtual** — faça carinho no gatinho ou escolha entre comida, novelo e soneca.
+
+Apoie a câmera e use o pino no canto inferior direito para escolher onde os bichinhos aparecem. Clique ou toque na imagem. Também dá para usar as setas e confirmar com Enter. Se preferir, brinque nas posições sugeridas. As marcações valem para a rodada e acompanham as coordenadas da tela. Não há reconhecimento de móveis nem gravação da casa. Sem câmera, a brincadeira usa uma sala ilustrada. [Veja o roteiro das sete novidades.](docs/testes/fase-13.md)
 
 ## Jogar com um adulto
 

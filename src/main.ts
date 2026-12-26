@@ -1,6 +1,8 @@
 import { fresh, type View } from './game/space';
 import './style.css';
 import './home.css';
+import { shelf } from './shelf';
+import { Room } from './game/room';
 import { Camera, chooseCamera, type CameraProblem } from './camera/camera';
 import { FramePacer } from './core/pacer';
 import type { Hand } from './core/types';
@@ -54,61 +56,14 @@ const time = () => session.motion(performance.now());
 const farewell = element<HTMLImageElement>('#farewell');
 farewell.src = illustration('bye');
 const quickDemo = element('#quick-demo');
-const choices = document.querySelectorAll<HTMLInputElement>('[name="game"]');
+const place = element<HTMLButtonElement>('#place');
+const placeInfo = element('#place-info');
 const mirror = new Mirror(element('#mirror'), element<HTMLButtonElement>('#preview-toggle'));
 function syncMirror() {
   mirror.update(state === 'home', dialog.open, pace.value === 'slow');
 }
-for (const choice of choices) {
-  choice.nextElementSibling!.setAttribute('src', illustration(choice.value));
-  choice.onchange = () => mirror.select(choice.value);
-  if (choice.checked) mirror.select(choice.value);
-}
-const row = element('.choices'),
-  prev = element('#prev'),
-  next = element('#next');
-function arrows() {
-  prev.style.visibility = row.scrollLeft > 1 ? 'visible' : 'hidden';
-  next.style.visibility = row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? 'visible' : 'hidden';
-}
-function reveal() {
-  const selected = element<HTMLInputElement>('.choices :checked');
-  const card = selected.parentElement!.getBoundingClientRect();
-  const strip = row.getBoundingClientRect();
-  if (card.left < strip.left || card.right > strip.right)
-    selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  arrows();
-}
-row.addEventListener('change', reveal);
-row.addEventListener('scroll', arrows);
-row.addEventListener('scrollend', () => {
-  const bounds = row.getBoundingClientRect();
-  const selected = element('.choices :checked').getBoundingClientRect();
-  if (selected.right < bounds.left + 2 || selected.left > bounds.right - 2) {
-    const visible = Array.from(choices).filter((c) => {
-      const x = c.getBoundingClientRect();
-      return x.left >= bounds.left - 1 && x.right <= bounds.right + 1;
-    });
-    (selected.left < bounds.left ? visible[0] : visible.at(-1))?.click();
-  }
-});
-new ResizeObserver(reveal).observe(row);
-for (const [button, step] of [
-  [prev, -1],
-  [next, 1],
-] as const)
-  button.onclick = () => {
-    const edge = row.getBoundingClientRect();
-    const target = (step === 1 ? Array.from(choices) : Array.from(choices).reverse()).find((c) =>
-      step === 1
-        ? c.getBoundingClientRect().right > edge.right + 1
-        : c.getBoundingClientRect().left < edge.left - 1,
-    );
-    if (target) {
-      target.click();
-      target.focus({ preventScroll: true });
-    }
-  };
+shelf(mirror);
+
 let hands: Hand[] = [];
 let lastHandsAt = 0;
 let camera: Camera | undefined;
@@ -135,6 +90,12 @@ function show(next: State, problem?: CameraProblem) {
   element('.scene').hidden = !playing;
   pause.hidden = element('#stop').hidden = !playing;
   element('#guide').hidden = !playing || !round.controls;
+  place.hidden = !playing || !(round.game instanceof Room) || round.game.phase === 'farewell';
+  if (playing && round.game instanceof Room) syncPosition(round.game);
+  else {
+    placeInfo.hidden = true;
+    canvas.removeAttribute('aria-describedby');
+  }
   element('#again').hidden = state !== 'ended';
   farewell.hidden = state !== 'ended';
   element('#change').hidden = state !== 'paused';
@@ -173,7 +134,7 @@ function measure(): View {
   goodbye.style.visibility = 'hidden';
   goodbye.hidden = false;
   const blocked = Array.from(
-    document.querySelectorAll<HTMLElement>('#pause,#stop,#sound,#settings,#guide,#mode,#goodbye'),
+    document.querySelectorAll<HTMLElement>('#pause,#stop,#sound,#settings,#guide,#mode,#goodbye,#place'),
   )
     .filter((e) => !e.hidden)
     .map((e) => e.getBoundingClientRect());
@@ -186,6 +147,7 @@ function playStep(t: number, pointer: PointerAction = 'idle') {
   if (result === true) sound.pop();
   else if (result) sound.play(result);
   if (round.measured) element('#guide').hidden = !round.controls;
+  if (round.game instanceof Room && round.game.phase === 'farewell') place.hidden = true;
 }
 function frame(now: number) {
   if (state !== 'playing') return;
@@ -265,6 +227,7 @@ function interrupt(next: 'paused' | 'ended' | 'error', problem?: CameraProblem) 
     round.game.pause?.(time());
   }
   release();
+  if (next === 'ended') round.game.dispose?.();
   show(next, problem);
 }
 
@@ -299,6 +262,11 @@ function begin() {
     const mode = element<HTMLInputElement>('[name="game"]:checked').value;
     round = startRound(mode, dimensions(), centered.checked);
     document.body.classList.toggle('measured', round.measured);
+    document.body.classList.toggle('in-room', round.game instanceof Room);
+    document.body.classList.toggle(
+      'in-garden',
+      ['borboletas', 'pintura', 'jardim', 'alimentar'].includes(mode),
+    );
     canvas.setAttribute('aria-label', round.label);
   } else round.game.resetView(dimensions(), centered.checked, time());
   layout();
@@ -450,7 +418,10 @@ dialog.onclose = () => {
   settings.focus();
 };
 element('#again').onclick = start.onclick = begin;
-element('#change').onclick = () => show('home');
+element('#change').onclick = () => {
+  round.game.dispose?.();
+  show('home');
+};
 element('#repeat').onclick = () => {
   round.game.repeat?.(time());
 };
@@ -466,8 +437,57 @@ action.onclick = () => (state === 'ended' ? show('home') : begin());
 pause.onclick = () => interrupt('paused');
 finish.onclick = element('#stop').onclick = () => interrupt('ended');
 
+function syncPosition(room: Room, overlap = false) {
+  const active = room.marking >= 0;
+  placeInfo.hidden = !active;
+  place.setAttribute('aria-pressed', String(active));
+  place.title = active ? 'Cancelar posicionamento' : 'Posicionar na sala';
+  place.setAttribute('aria-label', place.title);
+  if (!active) canvas.removeAttribute('aria-describedby');
+  if (active) {
+    const target = room.spots.length === 1 ? 'o gatinho' : 'o coelho ' + (room.marking + 1) + ' de 3';
+    placeInfo.textContent = overlap
+      ? 'Escolha um lugar mais afastado.'
+      : 'Toque para colocar ' + target + '.';
+  }
+}
+function setLocation(room: Room, x: number, y: number) {
+  const previous = room.marking;
+  room.mark({ x, y });
+  syncPosition(room, previous === room.marking);
+}
+place.onclick = () => {
+  const room = round.game;
+  if (state !== 'playing' || !(room instanceof Room)) return;
+  if (room.marking >= 0) room.pause();
+  else room.beginLayout();
+  hands = [];
+  syncPosition(room);
+  if (room.marking >= 0) {
+    canvas.tabIndex = -1;
+    canvas.setAttribute('aria-describedby', 'place-info place-keys');
+    canvas.focus();
+  }
+};
+
 document.addEventListener('keydown', (event) => {
   if (dialog.open) return;
+  const room = round?.game;
+  if (state === 'playing' && room instanceof Room && room.marking >= 0 && document.activeElement === canvas) {
+    const delta: Record<string, [number, number]> = {
+      ArrowUp: [0, -18],
+      ArrowDown: [0, 18],
+      ArrowLeft: [-18, 0],
+      ArrowRight: [18, 0],
+    };
+    if (delta[event.key]) {
+      event.preventDefault();
+      room.moveCursor(...delta[event.key]);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setLocation(room, room.cursor.x, room.cursor.y);
+    }
+  }
   if (event.key === 'Escape' && (state === 'playing' || state === 'loading')) interrupt('paused');
 });
 function suspend() {
@@ -481,6 +501,7 @@ window.addEventListener('resize', () => {
   if (state !== 'playing' && state !== 'loading') return;
   layout();
   round.game.resetView(round.measured ? measure() : dimensions(), centered.checked, time());
+  if (round.game instanceof Room) syncPosition(round.game);
 });
 
 function pointer(event: PointerEvent) {
@@ -503,11 +524,19 @@ function pointer(event: PointerEvent) {
 }
 canvas.onpointermove = (event) => {
   if (!event.isPrimary) return;
+  if (state === 'playing' && round.game instanceof Room && round.game.marking >= 0) {
+    round.game.aim({ x: event.clientX, y: event.clientY });
+    return;
+  }
   pointer(event);
   if (state === 'playing' && simulation.checked && (round.palm || round.measured)) playStep(time(), 'move');
 };
 canvas.onpointerdown = (event) => {
   if (!event.isPrimary) return;
+  if (state === 'playing' && round.game instanceof Room && round.game.marking >= 0) {
+    setLocation(round.game, event.clientX, event.clientY);
+    return;
+  }
   if (!simulation.checked || state !== 'playing') return;
   pointer(event);
   if (round.game.endDrag) canvas.setPointerCapture(event.pointerId);
