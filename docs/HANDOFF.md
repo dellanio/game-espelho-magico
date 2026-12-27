@@ -143,3 +143,28 @@ A fase mantém sete brincadeiras. [Especificação](superpowers/specs/2026-12-26
 | Câmera e conforto no equipamento da família | Pendente | Conferir ao vivo alcance, alinhamento, volume e conforto com o roteiro da fase. |
 
 A revisão independente identificou a sobreposição da mão no sorriso, um setor de Bolhas perdido em 568 × 320 e a possibilidade de encaixe depois de uma leitura interrompida. Os três ajustes têm testes de regressão. O ensaio com pontos sintéticos envia uma nova leitura após avançar o relógio, pois o filtro descarta repetições do mesmo instante. O rastreador de produção não mudou.
+
+## 13 · Natureza e Minha Casa Encantada
+
+A fase 12 entrou na main pelo [PR 13](https://github.com/dellanio/game-espelho-magico/pull/13). A fase 13 agrupa 14 cartões em três categorias. [Especificação](superpowers/specs/2026-12-26-casa-encantada.md) · [Plano](superpowers/plans/2026-12-26-casa-encantada.md) · [Roteiro](testes/fase-13.md)
+
+- [Natureza](previas/casa-encantada/natureza.webp) reúne [Borboletas](previas/casa-encantada/borboletas.webp), [Pintura Mágica](previas/casa-encantada/pintura.webp), [Jardim Encantado](previas/casa-encantada/jardim.webp), [Aquário Mágico](previas/casa-encantada/aquario.webp) e [Alimente o Bichinho](previas/casa-encantada/alimentar.webp).
+- [Minha Casa Encantada](previas/casa-encantada/casa.webp) traz [Coelhinhos Escondidos](previas/casa-encantada/coelhos.webp) e [Meu Bichinho Virtual](previas/casa-encantada/bichinho.webp). Com câmera fixa, o adulto pode indicar os lugares na tela com o pino ou usar os padrões. As posições não acompanham móveis quando o aparelho se desloca.
+- As capturas são da simulação. Com vídeo, só os desenhos são sobrepostos à imagem local. A tinta e os pontos de referência ficam em memória durante a partida e são descartados na saída. Não foram adicionadas dependências.
+
+### Conferência sensorial
+
+| Critério | Resultado | Evidência |
+| --- | --- | --- |
+| Compreensão em silêncio | Passou na simulação | As sete prévias mostram o gesto ou a resposta. A flor se abre, a borboleta pousa, o gato fecha os olhos e o coelhinho sorri. |
+| Observação, ritmo e repetição | Passou nos testes | Há pausa e saída. A criança escolhe a ordem das entregas. Uma mão em repouso não repete a porção de comida dos peixes nem o som do gato. |
+| Alcance e imagem | Passou na simulação | Dez tamanhos de janela, duas opções de alcance e ensaios de mão aberta e fechada. A seleção entre categorias mantém cartões de tamanho legível. |
+| Controle do adulto | Passou no navegador | Posicionamento pelo teclado ou toque, cancelamento, interrupção pela pausa e prévia estática no modo reduzido. |
+| Privacidade | Passou com mídia sintética | A cena usa o modelo local original, com uma única faixa de vídeo, sem microfone nem requisições durante a partida. A pausa encerra a faixa. |
+| Conforto com o aparelho da família | Pendente | Conferir luz, volume, alinhamento, conforto dos gestos e posição da câmera com o adulto. A revisão visual com Impeccable fica para o computador local. |
+
+A revisão independente apontou cinco casos de gesto. Corrigimos a atração de peixes e borboletas por uma mão fora do recorte da câmera, o movimento feito durante o pouso, a vez de regar com a segunda mão, a alternância por tremor entre tintas e a revelação de dois coelhinhos por um único contato. Os cinco testes reproduziram as falhas antes das correções e passaram depois. A nova revisão confirmou os ajustes.
+
+A entrada foi conferida automaticamente em 14 janelas. Nos tablets quase quadrados, o espelho fica ao lado dos cartões para manter o botão de simulação à vista. Nas capturas, a almofada abaixa quando o coelhinho aparece para deixar o sorriso visível.
+
+Passaram 114 testes unitários, a verificação de tipos e a compilação. Os 97 casos de navegador passaram em etapas. Os seis testes longos de privacidade usaram vídeo sintético. Depois das correções, repetimos os demais 91 com a configuração do projeto. O último ajuste para tablets também passou nos cinco testes de entrada, navegação e disposição dos cartões.

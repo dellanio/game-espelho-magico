@@ -420,7 +420,7 @@ body[data-state='home'] .controls .round,
 }
 
 .shelf {
-  grid-area: choices;
+  min-width: 0;
   width: 100%;
   display: flex;
   align-items: center;
@@ -590,4 +590,304 @@ body[data-state='home'] .controls .round,
   #notice .duo {
     margin-top: 4px;
   }
+}
+
+.picker {
+  grid-area: choices;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.6vmin;
+}
+#groups {
+  padding: 4px;
+  border-radius: 28px;
+  display: flex;
+  align-items: stretch;
+  background: #fffff7f5;
+  box-shadow:
+    0 3px 0 #bda6c6,
+    0 7px 16px #68417619;
+  max-width: 100%;
+}
+#groups button {
+  font: 540 clamp(18px, 2vmin, 24px)/1.04 var(--round);
+  padding: 4px clamp(7px, 1.3vmin, 16px);
+  min-height: 44px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#groups button:last-child {
+  flex-shrink: 1;
+}
+#groups svg {
+  width: 1.08em;
+  height: 1.08em;
+}
+#groups button[aria-pressed='true'] {
+  background: #704494;
+  color: white;
+}
+#groups button[aria-pressed='true'] svg {
+  fill: #ffda70;
+  stroke: #ffda70;
+}
+#groups button:not([aria-pressed='true']):hover {
+  background: #eee3f7;
+}
+#home h1 {
+  margin-bottom: 0.2em;
+}
+#place,
+#place-info {
+  position: fixed;
+  bottom: var(--offset);
+  right: var(--offset);
+}
+#place[aria-pressed='true'] {
+  background: #ffdd80;
+}
+#place-info {
+  color: #472e61;
+  background: #fffff7;
+  border-radius: 22px;
+  text-align: center;
+  font-weight: 800;
+  padding: 8px 16px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 190px);
+  pointer-events: none;
+}
+.scenery .room {
+  display: none;
+  object-fit: cover;
+}
+body.simulated.in-room[data-state='playing'] .room {
+  display: block;
+}
+body.simulated.in-room[data-state='playing'] .lagoon {
+  display: none;
+}
+@media (min-width: 720px) and (min-height: 720px) {
+  #home h1 {
+    font-size: min(6vw, 8.6dvh);
+  }
+  .picker .shelf {
+    /* Reservar as duas fileiras também quando a categoria só tem dois cartões. */
+    font-size: clamp(18px, 2.52vmin, 26px);
+    min-height: calc(20dvh + 1.75vmin + 40px + 2.12em);
+    margin-bottom: 2.3dvh;
+  }
+  .picker .choices[data-category='natureza'] label {
+    width: calc((100% - 4vmin) / 3);
+  }
+  .picker .choices[data-category='casa'] label {
+    width: 43%;
+  }
+  .choices[data-category='casa'] img {
+    height: 19vmin;
+  }
+  .privacy {
+    margin-top: 2dvh;
+  }
+}
+@media (min-width: 720px) and (min-height: 720px) and (orientation: portrait) {
+  .picker .shelf {
+    min-height: calc(16dvh + 1.75vmin + 40px + 2.12em);
+  }
+}
+/* Num tablet quase quadrado, o espelho ao lado deixa as ações ao alcance. */
+@media (min-width: 720px) and (orientation: portrait) and (min-aspect-ratio: 19/25) {
+  #home {
+    grid-template-columns: 36% 62%;
+    grid-template-areas: 'mirror title' 'mirror choices' 'mirror start' 'mirror input';
+    column-gap: 2%;
+  }
+  #mirror {
+    width: 100%;
+  }
+  .shelf img {
+    height: 10dvh;
+  }
+}
+@media (min-width: 720px) and (min-height: 720px) and (min-aspect-ratio: 19/25) and (max-aspect-ratio: 8/5) {
+  .picker .shelf {
+    min-height: calc(20dvh + 1.75vmin + 40px + 4.24em);
+  }
+}
+@media (max-width: 1100px), (max-height: 719px) {
+  #groups svg {
+    display: none;
+  }
+}
+@media (max-width: 719px), (max-height: 719px) {
+  .picker {
+    gap: 3px;
+  }
+  #groups {
+    padding: 2px;
+    border-radius: 22px;
+  }
+  #groups button {
+    padding: 2px 6px;
+  }
+  .picker .choices {
+    min-width: 0;
+  }
+  .picker .choices[data-category='casa'] {
+    --count: 2;
+  }
+  #home .shelf .choices label {
+    font-size: 18px;
+  }
+  #home .shelf .choices[data-category='natureza'] label,
+  #home .shelf .choices[data-category='casa'] label {
+    letter-spacing: -0.4px;
+  }
+}
+@media (max-width: 480px) {
+  #groups button {
+    font-size: 18px;
+  }
+  #groups button:last-child {
+    max-width: 130px;
+  }
+  #mirror {
+    width: min(26dvh, 55vw);
+    margin-bottom: 1dvh;
+  }
+  #place-info {
+    font-size: 18px;
+    line-height: 1.05;
+    max-width: calc(100% - 100px);
+    left: 12px;
+    transform: none;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  #mirror {
+    width: 19dvh;
+  }
+  #home h1 {
+    margin: 10px 0 6px;
+  }
+  .privacy {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #home {
+    grid-template-areas: 'title choices' 'mirror choices' 'mirror start' 'mirror input';
+  }
+  #home h1 {
+    font-size: min(7dvh, 4vw);
+    margin: 0;
+    align-self: end;
+  }
+  #title span {
+    display: inline;
+  }
+  #home #mirror {
+    width: min(54dvh, 95%);
+    margin: 0;
+  }
+  .picker {
+    align-self: end;
+  }
+  #home .shelf img {
+    height: 11dvh;
+  }
+  .privacy {
+    margin-top: 8px;
+  }
+  #quick-demo {
+    margin-top: 3px;
+  }
+}
+
+.short-name {
+  display: none;
+}
+.full-name {
+  text-wrap: balance;
+}
+@media (max-width: 719px), (max-height: 719px) {
+  .short-name {
+    display: inline;
+  }
+  .full-name {
+    display: none;
+  }
+}
+@media (max-width: 350px), (orientation: landscape) and (max-width: 610px) {
+  #groups button {
+    padding-inline: 4px;
+  }
+  .picker .choices label {
+    letter-spacing: -0.5px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  body[data-state='home'] .controls {
+    right: 62%;
+  }
+  #home h1 {
+    margin-top: 50px;
+  }
+  #home #mirror {
+    width: min(52dvh, 85%);
+  }
+}
+
+body.simulated.in-garden[data-state='playing'] .lagoon {
+  display: none;
+}
+@media (aspect-ratio <= 1/1) {
+  body.simulated.in-garden[data-state='playing'] .garden.tall {
+    display: block;
+  }
+}
+@media (aspect-ratio > 1/1) {
+  body.simulated.in-garden[data-state='playing'] .garden.wide {
+    display: block;
+  }
+}
+@media (max-width: 719px), (max-height: 719px) {
+  .shelf:has([data-category='casa']) .arrow {
+    display: none;
+  }
+  .choices[data-category='casa'] .full-name {
+    display: inline;
+  }
+  .choices[data-category='casa'] .short-name {
+    display: none;
+  }
+}
+@media (max-width: 350px), (max-width: 610px) and (orientation: landscape) {
+  .picker .shelf {
+    width: calc(100% + 8px);
+  }
+  .picker .choices {
+    gap: 12px;
+  }
+  .picker .choices label {
+    flex-basis: calc(50% - 6px);
+  }
+}
+body:has(#goodbye:not([hidden])) #place-info {
+  left: calc(var(--offset) + 125px);
+  right: calc(var(--offset) + var(--size) + 8px);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--offset) - var(--size) - 133px);
+  margin-inline: auto;
+  padding: 6px;
+  transform: none;
+}
+body:has(#place-info:not([hidden])) .scene canvas {
+  cursor: crosshair;
 }

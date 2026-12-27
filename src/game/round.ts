@@ -1,3 +1,7 @@
+import { Aquarium, Butterflies, Feeding, Garden, Painting } from './nature';
+import { drawAquarium, drawButterflies, drawFeeding, drawGarden, drawPainting } from './nature-art';
+import { Pet, Rabbits } from './room';
+import { drawPet, drawRabbits } from './room-art';
 import { Turns } from './turns';
 import { drawTurns } from './boat-art';
 import { Chimes } from './chimes';
@@ -21,6 +25,7 @@ export interface Game {
   readonly finished?: boolean;
   step(now: number, hands: Hand[], pointer?: PointerAction): boolean | Tone;
   endDrag?(): void;
+  dispose?(): void;
   crowded?(value: boolean): void;
   pause?(now: number): void;
   cancelNotes?(): void;
@@ -57,6 +62,55 @@ export type Round = ReturnType<typeof bind>;
 
 export function startRound(mode: string, size: View, centered: boolean): Round {
   switch (mode) {
+    case 'borboletas':
+      return bind(
+        new Butterflies(size, centered),
+        'Borboletas. Deixe a mão descansar para a borboleta pousar.',
+        drawButterflies,
+        true,
+      );
+    case 'pintura':
+      return bind(
+        new Painting(size, centered),
+        'Pintura Mágica. Escolha uma tinta e desenhe com a mão.',
+        drawPainting,
+        true,
+      );
+    case 'jardim':
+      return bind(
+        new Garden(size, centered),
+        'Jardim Encantado. Regue os três brotos para ver as flores.',
+        drawGarden,
+        true,
+      );
+    case 'aquario':
+      return bind(
+        new Aquarium(size, centered),
+        'Aquário Mágico. Guie os peixes e pare a mão para alimentá-los.',
+        drawAquarium,
+        true,
+      );
+    case 'alimentar':
+      return bind(
+        new Feeding(size, centered),
+        'Alimente o Bichinho. Leve os alimentos até a boca do coelho.',
+        drawFeeding,
+        true,
+      );
+    case 'coelhos':
+      return bind(
+        new Rabbits(size, centered),
+        'Coelhinhos Escondidos. Toque nas orelhas para encontrar os três coelhos.',
+        drawRabbits,
+        true,
+      );
+    case 'bichinho':
+      return bind(
+        new Pet(size, centered),
+        'Meu Bichinho Virtual. Faça carinho no gatinho ou escolha a comida, o novelo ou a lua.',
+        drawPet,
+        true,
+      );
     case 'vez':
       return bind(
         new Turns(size, centered),
