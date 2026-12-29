@@ -65,7 +65,7 @@ export function startRound(mode: string, size: View, centered: boolean): Round {
     case 'borboletas':
       return bind(
         new Butterflies(size, centered),
-        'Borboletas. Deixe a mão descansar para a borboleta pousar.',
+        'Borboletas. Aponte ou toque numa flor para chamar a borboleta da mesma cor.',
         drawButterflies,
         true,
       );

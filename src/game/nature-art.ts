@@ -81,37 +81,22 @@ export function drawButterflies(g: Butterflies, { ctx: c, pointer, now, reduced 
   const f = g.field,
     t = reduced ? 0 : now / 1000,
     size = f.m * 0.235;
-  const homes = f.row(3, f.m * 0.2, 0.83);
-  const landed = g.phase === 'landed';
-  const done = g.count - Number(landed);
+  const homes = g.flowers;
+  homes.forEach((b, i) => flower(c, b, b.w, i, true));
   homes.forEach((b, i) => {
-    flower(c, b, b.w * 0.75, i);
-    if (i < done) butterfly(c, { x: b.x, y: b.y - b.w * 0.53 }, b.w * 0.92, i, Math.sin(3 * t + i));
+    const landed = g.visited.has(i);
+    const flying = g.phase === 'approaching' && g.active === i;
+    const u = flying ? ease((now - g.since) / 950) : Number(landed);
+    const start = f.box(b.x / f.w, 0.23 + 0.04 * Math.sin(t * 1.6 + i), size);
+    const end = { x: b.x, y: b.y - b.w * 0.56 };
+    const p = between(start, end, reduced ? Number(landed) : u);
+    if (!reduced) p.x += Math.sin(u * Math.PI) * size * (i === 2 ? -0.35 : 0.35);
+    butterfly(c, p, size * (1 - 0.18 * u), i, reduced ? 0 : Math.sin(t * (flying ? 8 : 3) + i));
   });
-  if (done === 3) return;
-  if (g.phase === 'waiting') {
-    // A próxima visitante espera em outro ponto até a criança mudar a mão de lugar.
-    const next = f.box((g.point?.x ?? 0) < f.w / 2 ? 0.69 : 0.31, 0.28, size);
-    butterfly(c, next, size, done, Math.sin(3 * t));
-    drawPointer(c, next.x - size * 0.12, next.y + size * 0.37, Math.min(size * 0.4, f.height * 0.13));
-    return;
+  if (!pointer && g.phase === 'ready') {
+    const target = homes.find((_, i) => !g.visited.has(i));
+    if (target) drawPointer(c, target.x + size * 0.2, target.y, size * 0.38);
   }
-  const start = f.box(0.5 + 0.085 * Math.sin(t), 0.26 + 0.045 * Math.cos(1.6 * t), size);
-  if (!g.point) {
-    drawPointer(c, f.w * 0.5 - size * 0.13, f.top + f.height * 0.42, Math.min(size * 0.47, f.height * 0.16));
-  }
-  const point = g.point ? f.inside({ x: g.point.x, y: g.point.y - size * 0.16 }, size) : start;
-  const progress = landed ? 1 : g.phase === 'approaching' ? ease((now - g.since) / 950) : 0;
-  if (reduced && !landed) {
-    c.save();
-    c.globalAlpha = 1 - progress;
-    butterfly(c, start, size, done, 0);
-    c.restore();
-    c.save();
-    c.globalAlpha = progress;
-    butterfly(c, point, size, done, 0);
-    c.restore();
-  } else butterfly(c, between(start, point, progress), size, done, Math.sin(t * (landed ? 3 : 6)));
 }
 
 function tool(c: Brush, p: Vec2, size: number, k: number, selected = false) {
@@ -258,7 +243,8 @@ export const natureGallery = {
     },
     preview(c: Brush, t: number, still: boolean) {
       const u = still ? 1 : ease((t - 0.13) / 0.5);
-      drawPointer(c, 174, 196, 100);
+      flower(c, { x: 214, y: 259 }, 139, 0, true);
+      drawPointer(c, 248, 254, 79);
       butterfly(c, { x: 147 + u * 56, y: 106 + u * 101 }, 171, 0, still ? 1 : Math.sin(t * 28));
     },
   },

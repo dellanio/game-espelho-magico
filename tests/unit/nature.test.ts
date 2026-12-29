@@ -26,27 +26,19 @@ const at = (p: Vec2, id = 1, fist = false) => {
 };
 const pos = { x: 600, y: 370 };
 
-test('três pousos toleram tremor, sem som repetido por repouso nem pouso por perda', () => {
+test('a flor escolhe a cor e o voo termina mesmo depois de soltar', () => {
   const g = new Butterflies(view, false);
-  g.step(0, []);
-  g.step(1, [at(pos)]);
-  g.step(550, []);
-  expect(g.step(800, [at(pos)])).toBe(false);
-  for (let i = 0; i < 3; i++) {
-    const t = 1000 + 6000 * i;
-    g.step(t, [at(pos)]);
-    g.step(t + 800, [at({ ...pos, x: 611 })]);
+  for (const [n, i] of [2, 0, 1].entries()) {
+    const t = n * 2000;
+    g.step(t, [at(g.flowers[i])]);
     expect(g.phase).toBe('approaching');
-    expect(g.step(t + 2000, [at(pos)])).toBeTruthy();
-    expect(g.phase).toBe('landed');
-    expect(g.step(t + 2200, [at(pos)])).toBe(false);
-    g.step(t + 4500, [at(pos)]);
-    g.step(t + 5100, [at(pos)]);
-    expect(g.count).toBe(i + 1);
-    g.step(t + 5200, []);
+    expect(g.cue).toBe(['laranja', 'azul', 'rosa'][n]);
+    expect(g.step(t + 960, [])).toBe(true);
+    expect(g.visited.size).toBe(n + 1);
+    expect(g.step(t + 1800, [at(g.flowers[i])])).toBe(false);
   }
   expect(g.phase).toBe('farewell');
-  g.step(26000, []);
+  g.step(11000, []);
   expect(g.finished).toBe(true);
 });
 
@@ -187,18 +179,14 @@ test('uma mão que permanece sobre o gato não repete o som nem interrompe o des
   expect(g.step(4100, h)).toBe(true);
 });
 
-test('soltar depois de um pouso não perde a borboleta e aguarda outro movimento', () => {
-  const g = new Butterflies(view, false);
-  const h = [at(pos)];
-  g.step(0, h);
-  g.step(720, h);
-  g.step(1710, h);
-  g.releasePointer();
-  g.step(4000, []);
-  expect(g.count).toBe(1);
-  g.step(4080, h);
-  g.step(4840, h);
-  expect(g.step(5850, h)).toBe(true);
+test('a escolha na tela prevalece sobre a mão na paleta', () => {
+  const g = new Painting(view, false);
+  const b = g.tools[2];
+  g.selectTool(b.x, b.y, 500);
+  g.step(600, [at(g.tools[0])]);
+  expect(g.cue).toBe('verde');
+  g.step(1500, [at(g.tools[1])]);
+  expect(g.cue).toBe('ouro');
 });
 
 test('a parte cortada da câmera não atrai borboletas ou peixes nem ocupa a vez da outra mão', () => {
@@ -209,24 +197,20 @@ test('a parte cortada da câmera não atrai borboletas ou peixes nem ocupa a vez
       expect(game.phase).toBe('ready');
     }
     game.step(2650, [at({ x: -45, y: 305 }), at({ x: 155, y: 330 }, 2)]);
-    expect(game.point?.x).toBeCloseTo(155);
+    if (game instanceof Aquarium) expect(game.point?.x).toBeCloseTo(155);
+    else expect(game.phase).toBe('ready');
   }
 });
 
-test('mudar a mão durante o pouso já prepara a próxima borboleta', () => {
-  for (const move of [true, false]) {
-    const g = new Butterflies(view, false);
-    const h = [at(pos)];
-    g.step(0, h);
-    g.step(800, h);
-    expect(g.step(1800, h)).toBe(true);
-    const next = move ? [at({ x: 350, y: 390 })] : h;
-    g.step(2150, move ? next : []);
-    g.step(4000, next);
-    g.step(4050, next);
-    g.step(4900, next);
-    expect(g.step(6000, next)).toBe(true);
-  }
+test('apontar com o indicador inicia o voo sem arrastar', () => {
+  const g = new Butterflies(view, false);
+  const hand = at(pos);
+  Object.assign(hand.points[8], g.flowers[1]);
+  g.step(0, [hand]);
+  expect(g.cue).toBe('rosa');
+  g.pause();
+  g.step(1000, []);
+  expect(g.visited.has(1)).toBe(true);
 });
 
 test('a segunda mão pode regar mesmo com a primeira fora do vaso ou sobre uma flor pronta', () => {

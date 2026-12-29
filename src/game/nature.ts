@@ -5,49 +5,42 @@ import type { PointerAction } from './shapes';
 import { Gate, type View } from './space';
 
 export class Butterflies extends Activity {
-  count = 0;
-  point?: Vec2;
-  private anchor?: Vec2;
-  private owner?: number;
+  readonly visited = new Set<number>();
+  active = -1;
+  get flowers() {
+    return this.field.row(3, this.field.m * 0.24, 0.78);
+  }
   get cue() {
-    return ['azul', 'rosa', 'laranja'][Math.min(2, this.count)];
+    return ['azul', 'rosa', 'laranja'][this.active];
   }
-  pause() {
-    if (this.phase !== 'landed') super.pause();
-    this.anchor = this.owner = this.point = undefined;
+  // O relógio da sessão já congela o voo na pausa.
+  pause() {}
+  visit(index: number, t: number) {
+    if (this.phase !== 'ready' || index < 0 || this.visited.has(index)) return;
+    this.active = index;
+    this.start('approaching', t);
   }
-  releasePointer() {
-    if (this.phase === 'waiting') this.phase = 'ready';
-    this.anchor = this.owner = this.point = undefined;
+  pointAt(x: number, y: number, t: number) {
+    this.visit(this.flowers.findIndex(b => Math.hypot(x - b.x, y - b.y) <= b.w * 0.55), t);
   }
-  step(t: number, hands: Hand[]) {
+  step(t: number, hands: Hand[], pointer?: PointerAction) {
     if (this.ending(t)) return false;
-    const h = this.field.visibleHand(hands, this.owner);
-    const p = h && palm(h);
-    const tolerance = this.field.m * 0.065;
-    const moved = !p || !this.anchor || h.id !== this.owner || distance(p, this.anchor) >= tolerance;
-    if (this.phase === 'landed') {
-      if (h?.id === this.owner) this.point = p;
-      if (moved) this.anchor = undefined;
-      if (t - this.since < 2100) return false;
-      if (this.count === 3) {
-        this.start('farewell', t);
-        return false;
-      }
-      this.start('waiting', t);
-    }
-    if (this.phase === 'waiting' && !moved) return false;
-    if (moved) {
-      this.start('ready', t);
-      this.owner = h?.id;
-      this.anchor = p;
-    }
-    this.point = p;
-    if (p && this.phase === 'ready' && t - this.since >= 700) this.start('approaching', t);
-    if (p && this.phase === 'approaching' && t - this.since >= 950) {
+    if (this.phase === 'approaching') {
+      if (t - this.since < 950) return false;
+      this.visited.add(this.active);
       this.start('landed', t);
-      this.count++;
       return true;
+    }
+    if (this.phase === 'landed') {
+      if (t - this.since < 700) return false;
+      this.start(this.visited.size === 3 ? 'farewell' : 'ready', t);
+    }
+    if (this.phase !== 'ready') return false;
+    for (const hand of hands) {
+      if (!this.field.visibleHand([hand])) continue;
+      const tip = hand.points[8];
+      if (!pointer) this.pointAt(tip.x, tip.y, t);
+      this.visit(hit(this.flowers, hand, !!pointer), t);
     }
     return false;
   }
@@ -59,6 +52,14 @@ export class Painting extends Activity {
   stroke?: Stroke;
   private previous?: { id: number; point: Vec2 };
   private pressed = false;
+  private holdColorUntil = 0;
+  selectTool(x: number, y: number, t: number) {
+    const index = this.tools.findIndex(b => Math.hypot(x - b.x, y - b.y) <= b.w * 0.56);
+    if (index < 0) return;
+    this.releasePointer();
+    this.color = index;
+    this.holdColorUntil = t + 700;
+  }
   private changes: { time: number; from: number }[] = [];
   private lastSound = -Infinity;
   // A superfície recebe somente tinta. Nenhum quadro do vídeo entra nela.
@@ -99,7 +100,7 @@ export class Painting extends Activity {
     if (index >= 0 || p.y >= tools[0].y - tools[0].w * 0.6 || p.y < f.top || p.x < 0 || p.x > f.w) {
       this.previous = this.stroke = undefined;
       this.phase = 'ready';
-      if (index < 0 || this.color === index) return false;
+      if (t < this.holdColorUntil || index < 0 || this.color === index) return false;
       if (!pointer) {
         // Com duas tintas sob a mesma mão, uma pequena oscilação não troca a seleção.
         const current = tools[this.color];
