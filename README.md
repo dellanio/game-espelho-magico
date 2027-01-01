@@ -22,8 +22,8 @@ Em **Minha vez**, o lado iluminado indica a vez. Se o modelo detectar mais de du
 
 ### [Natureza](docs/previas/casa-encantada/natureza.webp)
 
-- **Borboletas** — descanse a mão para receber a visita. Mude de lugar para chamar a próxima borboleta.
-- **Pintura Mágica** — desenhe sobre o espelho, escolha entre quatro cores e use a borracha. A pintura dura só até encerrar ou trocar de brincadeira.
+- **Borboletas** — aponte ou toque em uma flor para a borboleta da mesma cor pousar nela. Escolha as flores em qualquer ordem.
+- **Pintura Mágica** — desenhe sobre o espelho, escolha com a mão, clique ou toque entre quatro cores e use a borracha. A pintura dura só até encerrar ou trocar de brincadeira.
 - **Jardim Encantado** — aproxime a mão de cada vaso e espere a flor abrir.
 - **Aquário Mágico** — guie o cardume e pare a mão para oferecer comida.
 - **Alimente o Bichinho** — leve a cenoura, a maçã e o morango ao coelhinho, na ordem que quiser.

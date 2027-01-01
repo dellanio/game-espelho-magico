@@ -2,7 +2,7 @@ import { gallery } from './gallery';
 import type { Frame, Round } from './round';
 import type { Hand } from '../core/types';
 import { Imitate, instructions, pawPlacement } from './imitate';
-import { otter, paw, pawPose, pose, guide, heartOpacity } from './otter';
+import { treasure, otter, paw, pawPose, pose, guide, heartOpacity } from './otter';
 import { BubbleGame, POP_MS, type Bubble } from './bubbles';
 import { bubbleRipples } from './magic';
 
@@ -171,7 +171,7 @@ export function illustration(mode: string) {
   const c = tile.getContext('2d')!;
   if (gallery[mode]) gallery[mode].card(c);
   else if (mode === 'bye') {
-    otter(c, 147, 131, 0.96, -1.08, true);
+    treasure(c, false, 160, 116, 112);
   } else if (mode === 'imitar') {
     otter(c, 141, 110, 1.16, -1.12, false);
   } else {

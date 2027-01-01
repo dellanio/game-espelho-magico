@@ -2,6 +2,7 @@ import { fresh, type View } from './game/space';
 import './style.css';
 import './home.css';
 import { shelf } from './shelf';
+import { Butterflies, Painting } from './game/nature';
 import { Room } from './game/room';
 import { Camera, chooseCamera, type CameraProblem } from './camera/camera';
 import { FramePacer } from './core/pacer';
@@ -78,7 +79,7 @@ const panels: Record<PanelState, [string, string, string]> = {
   loading: ['Só um instante', 'Preparando o espelho…', ''],
   paused: ['Pausa', 'A câmera está desligada.', 'Continuar'],
   error: ['Não foi possível iniciar', 'Confira a câmera e tente novamente.', 'Tentar de novo'],
-  ended: ['Até logo!', 'A câmera está desligada.', 'Voltar ao início'],
+  ended: ['Parabéns!', 'A câmera está desligada.', 'Voltar ao início'],
 };
 
 function show(next: State, problem?: CameraProblem) {
@@ -528,6 +529,9 @@ canvas.onpointermove = (event) => {
     round.game.aim({ x: event.clientX, y: event.clientY });
     return;
   }
+  if (state === 'playing' && !simulation.checked && round.game instanceof Butterflies) {
+    round.game.pointAt(event.clientX, event.clientY, time());
+  }
   pointer(event);
   if (state === 'playing' && simulation.checked && (round.palm || round.measured)) playStep(time(), 'move');
 };
@@ -537,7 +541,13 @@ canvas.onpointerdown = (event) => {
     setLocation(round.game, event.clientX, event.clientY);
     return;
   }
-  if (!simulation.checked || state !== 'playing') return;
+  if (state !== 'playing') return;
+  if (!simulation.checked) {
+    const game = round.game;
+    if (game instanceof Painting) game.selectTool(event.clientX, event.clientY, time());
+    if (game instanceof Butterflies) game.pointAt(event.clientX, event.clientY, time());
+    return;
+  }
   pointer(event);
   if (round.game.endDrag) canvas.setPointerCapture(event.pointerId);
   // Um toque curto pode começar e terminar entre dois desenhos.

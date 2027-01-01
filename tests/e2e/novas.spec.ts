@@ -78,8 +78,8 @@ for (const mode of games)
           };
         });
       await p.goto(camera ? '/' : '/?simulado');
-      await p.locator('input[value=bolhas]').focus();
-      for (let i = 0; i < 2 + games.indexOf(mode); i++) await p.keyboard.press('ArrowRight');
+      await p.locator('input[value=encaixe]').focus();
+      for (let i = 0; i < games.indexOf(mode); i++) await p.keyboard.press('ArrowRight');
       await expect(p.locator('#mirror canvas')).toHaveAttribute('data-preview', mode, { timeout: 1000 });
       await press(p, 'settings');
       if (slow) {

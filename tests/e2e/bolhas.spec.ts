@@ -15,6 +15,7 @@ test('simulação completa, sem câmera ou acesso de rede durante o jogo', async
     };
   });
   await page.goto('/?simulado');
+  await page.locator('input[value=bolhas]').check();
   await expect(page.getByRole('heading', { name: 'Espelho Mágico' })).toBeVisible();
   await button(page, 'Jogar').click();
   await state(page, 'playing');
@@ -44,6 +45,7 @@ test('simulação completa, sem câmera ou acesso de rede durante o jogo', async
 test('ajustes pelo teclado, alvo fixo e mão imóvel', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?simulado');
+  await page.locator('input[value=bolhas]').check();
   const settings = button(page, 'Ajustes');
   await settings.focus();
   await page.keyboard.press('Enter');
@@ -71,6 +73,7 @@ test('vídeo de teste passa pelo MediaPipe local e encerra sem microfone ou rede
   context.on('request', (request) => urls.push(request.url()));
   page.on('websocket', (ws) => urls.push(ws.url()));
   await page.goto('/');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await state(page, 'playing');
   await expect(page.locator('video')).toBeVisible();
@@ -105,6 +108,7 @@ test('permissão negada deixa o controle com o adulto', async ({ page }) => {
     };
   });
   await page.goto('/');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await expect(page.getByRole('heading', { name: 'A câmera está bloqueada' })).toBeVisible();
   await button(page, 'Encerrar').click();
@@ -133,6 +137,7 @@ test('cancelamento da abertura impede a volta de uma câmera tardia', async ({ p
       });
   });
   await page.goto('/');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await expect(page.locator('body')).toHaveAttribute('data-requested', 'yes');
   await button(page, 'Encerrar').click();
@@ -150,6 +155,7 @@ for (const [width, height] of [
   test('controles acessíveis em ' + width + '×' + height, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/?simulado');
+    await page.locator('input[value=bolhas]').check();
     await page.evaluate(() => document.fonts.ready);
     for (const name of ['Jogar', 'Ajustes', 'Silenciar']) {
       const box = await button(page, name).boundingBox();
@@ -170,6 +176,7 @@ test.describe('interação por toque', () => {
   test.use({ hasTouch: true });
   test('um toque curto não se perde entre quadros', async ({ page }) => {
     await page.goto('/?simulado');
+    await page.locator('input[value=bolhas]').check();
     await button(page, 'Jogar').click();
     await page.touchscreen.tap(640, 396);
     await bubble(page, 'popping');
@@ -187,6 +194,7 @@ async function hidePage(page: Page) {
 
 test('ocultar a aba cancela a abertura e não reinicia ao voltar', async ({ page }) => {
   await page.goto('/');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await hidePage(page);
   await state(page, 'paused');
@@ -198,6 +206,7 @@ test('ocultar durante o jogo desliga a câmera e a retomada sem recursos locais 
   context,
 }) => {
   await page.goto('/');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await state(page, 'playing');
   await hidePage(page);
@@ -213,6 +222,7 @@ test('ocultar durante o jogo desliga a câmera e a retomada sem recursos locais 
 
 test('girar a tela durante a preparação mantém proporção e centralização', async ({ page }) => {
   await page.goto('/');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await page.setViewportSize({ width: 720, height: 1024 });
   await state(page, 'playing');
@@ -222,6 +232,7 @@ test('girar a tela durante a preparação mantém proporção e centralização'
 
 test('processamento travado interrompe a captura sem esperar por outra imagem', async ({ page }) => {
   await page.goto('/');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await state(page, 'playing');
   await page.evaluate(() => {
@@ -239,6 +250,7 @@ test('se a câmera não está disponível, somente o adulto pode escolher a simu
     };
   });
   await page.goto('/');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await expect(page.getByRole('heading', { name: 'Nenhuma câmera encontrada' })).toBeVisible();
   await state(page, 'error');
@@ -250,6 +262,7 @@ test('se a câmera não está disponível, somente o adulto pode escolher a simu
 
 test('dá para tocar no mesmo lugar depois de pausar e retomar a simulação', async ({ page }) => {
   await page.goto('/?simulado');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await button(page, 'Pausar').click();
   await button(page, 'Continuar').click();
@@ -263,6 +276,7 @@ test('uma volta toca as nove regiões com o dedo, sem acionar nenhum botão', as
     const stamp = Date.parse('2026-12-26T12:00:00Z');
     await page.clock.install({ time: new Date(stamp) });
     await page.goto('/?simulado');
+    await page.locator('input[value=bolhas]').check();
     await page.clock.pauseAt(new Date(stamp + 5000));
     await button(page, 'Jogar').tap();
     for (const [x, y] of [
@@ -284,6 +298,7 @@ test('uma volta toca as nove regiões com o dedo, sem acionar nenhum botão', as
 
 test('a bolha inteira cabe nos nove setores com o rótulo real e o aviso de fim', async ({ page }) => {
   await page.goto('/?simulado');
+  await page.locator('input[value=bolhas]').check();
   await button(page, 'Jogar').click();
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of windows) {

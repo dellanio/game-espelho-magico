@@ -75,9 +75,9 @@ for (const mode of [...nature, ...house])
       await tick(p, 64);
     };
     if (mode === 'borboletas') {
-      for (const x of [300, 700, 950]) {
-        await move(x, 300);
-        await tick(p, 1800);
+      for (const x of [942, 338, 640]) {
+        await click(x, 565);
+        await tick(p, 1000);
         await phase(p, 'landed');
         await tick(p, 2300);
       }
@@ -165,6 +165,8 @@ for (const mode of [...nature, ...house])
       await p.clock.fastForward(4800);
       await tick(p, 64);
       await expect(p.locator('body')).toHaveAttribute('data-state', 'ended');
+      await expect(p.locator('#message')).toHaveText('Parabéns!');
+      await expect(p.locator('#farewell')).toBeVisible();
       await p.locator('#again').click();
     }
     await p.keyboard.press('Escape');
@@ -261,4 +263,21 @@ test('o vídeo sintético é o cenário da casa com o modelo original e sem áud
   await expect(p.locator('video')).toHaveJSProperty('srcObject', null);
   expect(await tracks.evaluate((arr) => arr.every((t) => t.readyState === 'ended'))).toBe(true);
   expect(traffic).toEqual([]);
+});
+
+test('paleta por toque e clique com câmera ligada', async ({ browser }) => {
+  const p = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 720 } });
+  try {
+    await p.goto('/');
+    await category(p, 'natureza').click();
+    await p.locator('input[value=pintura]').check();
+    await p.locator('#start').click();
+    await expect(p.locator('body')).toHaveAttribute('data-state', 'playing', { timeout: 20000 });
+    await p.touchscreen.tap(640, 583);
+    await expect(canvas(p)).toHaveAttribute('data-cue', 'verde');
+    await p.mouse.click(930, 583);
+    await expect(canvas(p)).toHaveAttribute('data-cue', 'azul');
+  } finally {
+    await p.close();
+  }
 });

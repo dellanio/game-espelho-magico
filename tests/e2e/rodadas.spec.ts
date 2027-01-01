@@ -11,7 +11,7 @@ test('todos os cartões e novo início em cada janela', async ({ page }) => {
   for (const [width, height] of windows) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('#quick-demo')).toBeInViewport({ ratio: 1, timeout: 1200 });
-    await page.locator('input[value=bolhas]').check();
+    await page.locator('input[value=encaixe]').check();
     const cards = page.locator('.choices input');
     await cards.first().focus();
     for (let i = 0; i < (await cards.count()); i++) {

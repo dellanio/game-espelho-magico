@@ -3,13 +3,13 @@ import { illustration } from './game/scene';
 
 const groups: Record<string, string[][]> = {
   classicos: [
-    ['bolhas', 'Bolhas'],
-    ['imitar', 'Imitar'],
     ['encaixe', 'Encaixe'],
     ['nevoa', 'Névoa'],
     ['cesta', 'Cesta'],
     ['sons', 'Sons no ar'],
     ['vez', 'Minha vez', 'Minha vez, sua vez'],
+    ['bolhas', 'Bolhas'],
+    ['imitar', 'Imitar'],
   ],
   natureza: [
     ['borboletas', 'Borboletas'],

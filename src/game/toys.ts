@@ -97,9 +97,11 @@ export function snack(c: Brush, k: number, p: Vec2, size: number) {
   );
 }
 
-export function flower(c: Brush, p: Vec2, size: number, k: number) {
+const wingColors = ['#56cce8', '#ef83bd', '#ffac3c'];
+
+export function flower(c: Brush, p: Vec2, size: number, k: number, matching = false) {
   local(c, p, size, () => {
-    const main = ['#fffdf1', '#ffcd50', '#ff8ea6'][k];
+    const main = matching ? wingColors[k] : ['#fffdf1', '#ffcd50', '#ff8ea6'][k];
     const petals = [8, 11, 6][k];
     for (let pass = 0; pass < 2; pass++)
       for (let i = 0; i < petals; i++) {
@@ -118,7 +120,7 @@ export function flower(c: Brush, p: Vec2, size: number, k: number) {
 
 export function butterfly(c: Brush, p: Vec2, size: number, k: number, beat: number) {
   local(c, p, size, () => {
-    const shade = ['#56cce8', '#ef83bd', '#ffac3c'][k];
+    const shade = wingColors[k];
     for (const side of [-1, 1]) {
       c.save();
       c.scale(side * (0.82 + 0.17 * beat), 1);

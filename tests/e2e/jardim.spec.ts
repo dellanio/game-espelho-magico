@@ -20,6 +20,7 @@ test('a seleção anima cada brincadeira dentro do espelho sem abrir câmera, á
   });
   await page.goto('/');
   const radio = page.getByRole('radio', { name: 'Bolhas' });
+  await radio.check();
   await radio.focus();
   for (const value of ['bolhas', 'imitar', 'encaixe']) {
     if (value !== 'bolhas') await page.keyboard.press('ArrowRight');
@@ -82,6 +83,7 @@ for (const reduced of [false, true]) {
     const start = new Date('2026-01-01T12:00:00Z');
     await page.clock.install({ time: start });
     await page.goto('/?simulado');
+    await page.locator('input[value=bolhas]').check();
     await page.clock.pauseAt(new Date(start.getTime() + 10000));
     await page.locator('#start').click();
     // Faixa à esquerda da bolha e fora do alcance da mão e do aro em expansão.
